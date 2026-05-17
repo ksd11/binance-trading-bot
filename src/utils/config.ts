@@ -12,7 +12,8 @@ export const config = {
   wsUrl: process.env.BINANCE_WS_URL || "wss://stream.binance.com:9443",
   futuresWsUrl: process.env.BINANCE_FUTURES_WS_URL || "wss://fstream.binance.com",
 
-  // Proxy
+  // Proxy (可选，设置 USE_PROXY=true 且配置 HTTPS_PROXY 才启用)
+  useProxy: process.env.USE_PROXY === "true",
   httpsProxy: process.env.HTTPS_PROXY || "",
 
   // Trading

@@ -28,8 +28,8 @@ export class BinanceClient {
     this.secretKey = config.secretKey;
     this.baseUrl = config.baseUrl;
 
-    // 配置代理
-    if (config.httpsProxy) {
+    // 配置代理 (仅当 USE_PROXY=true 时启用)
+    if (config.useProxy && config.httpsProxy) {
       this.dispatcher = new ProxyAgent(config.httpsProxy);
       log.info(`Proxy configured: ${config.httpsProxy}`);
     }

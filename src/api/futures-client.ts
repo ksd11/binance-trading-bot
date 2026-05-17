@@ -26,7 +26,7 @@ export class FuturesClient {
     this.secretKey = config.secretKey;
     this.baseUrl = config.futuresBaseUrl || "https://fapi.binance.com";
 
-    if (config.httpsProxy) {
+    if (config.useProxy && config.httpsProxy) {
       this.dispatcher = new ProxyAgent(config.httpsProxy);
       log.info(`Futures proxy configured: ${config.httpsProxy}`);
     }

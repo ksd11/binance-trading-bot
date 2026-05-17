@@ -96,7 +96,7 @@ export class BinanceWebSocket {
     log.info(`Connecting to: ${this.url}`);
 
     const wsOptions: WebSocket.ClientOptions = {};
-    if (config.httpsProxy) {
+    if (config.useProxy && config.httpsProxy) {
       // WebSocket 通过代理需要 agent
       const { HttpsProxyAgent } = require("https-proxy-agent");
       wsOptions.agent = new HttpsProxyAgent(config.httpsProxy);
