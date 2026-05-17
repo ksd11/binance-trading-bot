@@ -1,0 +1,32 @@
+{
+  "name": "binance-trading-bot",
+  "version": "1.0.0",
+  "description": "Binance Spot Auto Trading Bot",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test": "ts-node src/test-connection.ts",
+    "test:futures": "npx tsx src/test-futures.ts",
+    "futures": "npx tsx src/test-futures.ts",
+    "wtf": "npx tsx src/run-once-wtf.ts",
+    "wtf:loop": "npx tsx src/strategy-wtf.ts",
+    "wtf:analyze": "npx tsx src/analyze-wtf.ts",
+    "wtf:backtest": "npx tsx src/backtest-wtf.ts",
+    "wtf:backtest:7d": "npx tsx src/backtest-wtf.ts --days 7",
+    "wtf:backtest:30d": "npx tsx src/backtest-wtf.ts --days 30",
+    "wtf:backtest:60d": "npx tsx src/backtest-wtf.ts --days 60"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ws": "^8.18.0",
+    "undici": "^6.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.12",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  }
+}

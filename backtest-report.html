@@ -1,0 +1,3468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>策略回测报告 - 我踏马来了USDT</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 { color: #58a6ff; font-size: 24px; margin-bottom: 8px; }
+    h2 { color: #58a6ff; font-size: 18px; margin: 20px 0 12px; border-bottom: 1px solid #21262d; padding-bottom: 8px; }
+    .subtitle { color: #8b949e; font-size: 14px; margin-bottom: 20px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-card .label { color: #8b949e; font-size: 12px; margin-bottom: 4px; }
+    .stat-card .value { font-size: 20px; font-weight: 600; }
+    .stat-card .value.positive { color: #f85149; }
+    .stat-card .value.negative { color: #3fb950; }
+
+    .chart-container {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 12px 0;
+    }
+    th {
+      background: #161b22;
+      color: #8b949e;
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid #21262d;
+      position: sticky;
+      top: 0;
+    }
+    td { padding: 6px; border-bottom: 1px solid #21262d; }
+    tr:hover { background: #1c2128; }
+    .win { color: #f85149; }
+    .loss { color: #3fb950; }
+    .long { color: #f85149; font-weight: 600; }
+    .short { color: #3fb950; font-weight: 600; }
+
+    .config-section {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    .config-section code {
+      background: #0d1117;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #79c0ff;
+    }
+
+    .trade-table-wrapper {
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      body { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 策略回测报告</h1>
+    <div class="subtitle">
+      我踏马来了USDT | 2026/5/10 ~ 2026/5/17 | 1m K线 |
+      杠杆 10x | 保证金 5U/笔 | 手续费 0.040%
+    </div>
+
+    <!-- 核心指标 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">总交易次数</div>
+        <div class="value">227</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">胜率</div>
+        <div class="value negative">38.8%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">总盈亏</div>
+        <div class="value negative">-8.8264 U</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">收益率</div>
+        <div class="value negative">-25.22%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">盈亏比</div>
+        <div class="value">0.78</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">最大回撤</div>
+        <div class="value negative">31.26%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">夏普比率</div>
+        <div class="value negative">-1.73</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">期望值/笔</div>
+        <div class="value negative">-0.0389 U</div>
+      </div>
+    </div>
+
+    <!-- 详细统计 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">盈利次数</div>
+        <div class="value positive">88</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">亏损次数</div>
+        <div class="value negative">139</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">平均盈利</div>
+        <div class="value positive">+0.3553 U</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">平均亏损</div>
+        <div class="value negative">-0.2884 U</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">最大连胜</div>
+        <div class="value">6</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">最大连亏</div>
+        <div class="value">14</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">平均持仓</div>
+        <div class="value">17.4 根K线</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Calmar比率</div>
+        <div class="value">-0.81</div>
+      </div>
+    </div>
+
+    <!-- 权益曲线 -->
+    <h2>📈 权益曲线</h2>
+    <div class="chart-container">
+      <canvas id="equityChart" height="200"></canvas>
+    </div>
+
+    <!-- 回撤曲线 -->
+    <h2>📉 回撤曲线</h2>
+    <div class="chart-container">
+      <canvas id="drawdownChart" height="120"></canvas>
+    </div>
+
+    <!-- 月度收益 -->
+    <h2>📅 月度收益</h2>
+    <table>
+      <thead>
+        <tr><th>月份</th><th>交易次数</th><th>盈利次数</th><th>胜率</th><th>盈亏</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+      <td>2026年5月</td>
+      <td>227</td>
+      <td>88</td>
+      <td>38.8%</td>
+      <td class="loss">-8.8264 USDT</td>
+    </tr>
+      </tbody>
+    </table>
+
+    <!-- 交易明细 -->
+    <h2>📋 交易明细 (共227笔)</h2>
+    <div class="trade-table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>方向</th><th>入场时间</th><th>入场价</th>
+            <th>出场时间</th><th>出场价</th><th>数量</th>
+            <th>盈亏(U)</th><th>回报率</th><th>出场原因</th><th>信号分</th><th>持仓K线</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="win">
+      <td>1</td>
+      <td class="long">做多</td>
+      <td>2026/5/10 22:05:00</td>
+      <td>0.0111360</td>
+      <td>2026/5/10 22:31:00</td>
+      <td>0.0113208</td>
+      <td>4489</td>
+      <td class="win">+0.7894</td>
+      <td class="win">+15.79%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>26</td>
+    </tr>
+<tr class="win">
+      <td>2</td>
+      <td class="long">做多</td>
+      <td>2026/5/10 23:24:00</td>
+      <td>0.0117950</td>
+      <td>2026/5/10 23:35:00</td>
+      <td>0.0121592</td>
+      <td>4239</td>
+      <td class="win">+1.5034</td>
+      <td class="win">+30.07%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>3</td>
+      <td class="long">做多</td>
+      <td>2026/5/10 23:53:00</td>
+      <td>0.0118990</td>
+      <td>2026/5/11 00:27:00</td>
+      <td>0.0116076</td>
+      <td>4202</td>
+      <td class="loss">-1.2638</td>
+      <td class="loss">-25.28%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>34</td>
+    </tr>
+<tr class="loss">
+      <td>4</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 00:48:00</td>
+      <td>0.0115930</td>
+      <td>2026/5/11 00:54:00</td>
+      <td>0.0114332</td>
+      <td>4312</td>
+      <td class="loss">-0.7286</td>
+      <td class="loss">-14.57%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>5</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 00:59:00</td>
+      <td>0.0117260</td>
+      <td>2026/5/11 01:03:00</td>
+      <td>0.0115371</td>
+      <td>4264</td>
+      <td class="loss">-0.8453</td>
+      <td class="loss">-16.91%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>4</td>
+    </tr>
+<tr class="win">
+      <td>6</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 02:23:00</td>
+      <td>0.0119550</td>
+      <td>2026/5/11 02:28:00</td>
+      <td>0.0121273</td>
+      <td>4182</td>
+      <td class="win">+0.6804</td>
+      <td class="win">+13.61%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="win">
+      <td>7</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 03:18:00</td>
+      <td>0.0117340</td>
+      <td>2026/5/11 03:46:00</td>
+      <td>0.0118735</td>
+      <td>4261</td>
+      <td class="win">+0.5543</td>
+      <td class="win">+11.09%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>28</td>
+    </tr>
+<tr class="win">
+      <td>8</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 04:08:00</td>
+      <td>0.0119680</td>
+      <td>2026/5/11 04:16:00</td>
+      <td>0.0118550</td>
+      <td>4177</td>
+      <td class="win">+0.4321</td>
+      <td class="win">+8.64%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>9</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 04:27:00</td>
+      <td>0.0121330</td>
+      <td>2026/5/11 04:44:00</td>
+      <td>0.0119662</td>
+      <td>4120</td>
+      <td class="loss">-0.7269</td>
+      <td class="loss">-14.54%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>17</td>
+    </tr>
+<tr class="win">
+      <td>10</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 05:07:00</td>
+      <td>0.0117990</td>
+      <td>2026/5/11 05:35:00</td>
+      <td>0.0120161</td>
+      <td>4237</td>
+      <td class="win">+0.8796</td>
+      <td class="win">+17.59%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>28</td>
+    </tr>
+<tr class="win">
+      <td>11</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 06:06:00</td>
+      <td>0.0118760</td>
+      <td>2026/5/11 06:39:00</td>
+      <td>0.0120915</td>
+      <td>4210</td>
+      <td class="win">+0.8668</td>
+      <td class="win">+17.34%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>33</td>
+    </tr>
+<tr class="loss">
+      <td>12</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 07:49:00</td>
+      <td>0.0119050</td>
+      <td>2026/5/11 07:51:00</td>
+      <td>0.0118283</td>
+      <td>4199</td>
+      <td class="loss">-0.3620</td>
+      <td class="loss">-7.24%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>2</td>
+    </tr>
+<tr class="win">
+      <td>13</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 08:25:00</td>
+      <td>0.0117610</td>
+      <td>2026/5/11 08:31:00</td>
+      <td>0.0119197</td>
+      <td>4251</td>
+      <td class="win">+0.6346</td>
+      <td class="win">+12.69%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>14</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 09:25:00</td>
+      <td>0.0118230</td>
+      <td>2026/5/11 09:31:00</td>
+      <td>0.0117248</td>
+      <td>4229</td>
+      <td class="loss">-0.4550</td>
+      <td class="loss">-9.10%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>15</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 10:07:00</td>
+      <td>0.0116170</td>
+      <td>2026/5/11 10:08:00</td>
+      <td>0.0114980</td>
+      <td>4304</td>
+      <td class="win">+0.4724</td>
+      <td class="win">+9.45%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>1</td>
+    </tr>
+<tr class="loss">
+      <td>16</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 10:23:00</td>
+      <td>0.0115000</td>
+      <td>2026/5/11 10:28:00</td>
+      <td>0.0115977</td>
+      <td>4347</td>
+      <td class="loss">-0.4649</td>
+      <td class="loss">-9.30%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="win">
+      <td>17</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 10:34:00</td>
+      <td>0.0114610</td>
+      <td>2026/5/11 11:02:00</td>
+      <td>0.0113159</td>
+      <td>4362</td>
+      <td class="win">+0.5933</td>
+      <td class="win">+11.87%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>28</td>
+    </tr>
+<tr class="loss">
+      <td>18</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 11:29:00</td>
+      <td>0.0108220</td>
+      <td>2026/5/11 11:41:00</td>
+      <td>0.0109540</td>
+      <td>4620</td>
+      <td class="loss">-0.6501</td>
+      <td class="loss">-13.00%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>12</td>
+    </tr>
+<tr class="win">
+      <td>19</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 11:59:00</td>
+      <td>0.0108450</td>
+      <td>2026/5/11 12:08:00</td>
+      <td>0.0107097</td>
+      <td>4610</td>
+      <td class="win">+0.5841</td>
+      <td class="win">+11.68%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>20</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 12:47:00</td>
+      <td>0.0106240</td>
+      <td>2026/5/11 12:58:00</td>
+      <td>0.0107047</td>
+      <td>4706</td>
+      <td class="loss">-0.4200</td>
+      <td class="loss">-8.40%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>21</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 13:24:00</td>
+      <td>0.0107820</td>
+      <td>2026/5/11 13:40:00</td>
+      <td>0.0108604</td>
+      <td>4637</td>
+      <td class="loss">-0.4039</td>
+      <td class="loss">-8.08%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>16</td>
+    </tr>
+<tr class="loss">
+      <td>22</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 13:54:00</td>
+      <td>0.0108030</td>
+      <td>2026/5/11 14:28:00</td>
+      <td>0.0108686</td>
+      <td>4628</td>
+      <td class="loss">-0.3437</td>
+      <td class="loss">-6.87%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>34</td>
+    </tr>
+<tr class="win">
+      <td>23</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 14:36:00</td>
+      <td>0.0107700</td>
+      <td>2026/5/11 14:46:00</td>
+      <td>0.0106945</td>
+      <td>4642</td>
+      <td class="win">+0.3104</td>
+      <td class="win">+6.21%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>10</td>
+    </tr>
+<tr class="win">
+      <td>24</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 15:51:00</td>
+      <td>0.0106990</td>
+      <td>2026/5/11 15:52:00</td>
+      <td>0.0107841</td>
+      <td>4673</td>
+      <td class="win">+0.3577</td>
+      <td class="win">+7.15%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>1</td>
+    </tr>
+<tr class="win">
+      <td>25</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 16:10:00</td>
+      <td>0.0106860</td>
+      <td>2026/5/11 16:35:00</td>
+      <td>0.0105928</td>
+      <td>4679</td>
+      <td class="win">+0.3961</td>
+      <td class="win">+7.92%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>25</td>
+    </tr>
+<tr class="loss">
+      <td>26</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 17:20:00</td>
+      <td>0.0106260</td>
+      <td>2026/5/11 17:21:00</td>
+      <td>0.0106645</td>
+      <td>4705</td>
+      <td class="loss">-0.2212</td>
+      <td class="loss">-4.42%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>1</td>
+    </tr>
+<tr class="loss">
+      <td>27</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 17:26:00</td>
+      <td>0.0106720</td>
+      <td>2026/5/11 17:33:00</td>
+      <td>0.0106208</td>
+      <td>4685</td>
+      <td class="loss">-0.2798</td>
+      <td class="loss">-5.60%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>7</td>
+    </tr>
+<tr class="win">
+      <td>28</td>
+      <td class="long">做多</td>
+      <td>2026/5/11 17:48:00</td>
+      <td>0.0106710</td>
+      <td>2026/5/11 18:34:00</td>
+      <td>0.0107393</td>
+      <td>4685</td>
+      <td class="win">+0.2801</td>
+      <td class="win">+5.60%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>46</td>
+    </tr>
+<tr class="loss">
+      <td>29</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 18:52:00</td>
+      <td>0.0107020</td>
+      <td>2026/5/11 18:58:00</td>
+      <td>0.0107471</td>
+      <td>4672</td>
+      <td class="loss">-0.2509</td>
+      <td class="loss">-5.02%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>30</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 19:25:00</td>
+      <td>0.0107630</td>
+      <td>2026/5/11 20:01:00</td>
+      <td>0.0108242</td>
+      <td>4645</td>
+      <td class="loss">-0.3245</td>
+      <td class="loss">-6.49%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>36</td>
+    </tr>
+<tr class="loss">
+      <td>31</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 20:08:00</td>
+      <td>0.0107600</td>
+      <td>2026/5/11 20:17:00</td>
+      <td>0.0108118</td>
+      <td>4646</td>
+      <td class="loss">-0.2807</td>
+      <td class="loss">-5.61%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>9</td>
+    </tr>
+<tr class="win">
+      <td>32</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 20:34:00</td>
+      <td>0.0108110</td>
+      <td>2026/5/11 20:52:00</td>
+      <td>0.0107240</td>
+      <td>4624</td>
+      <td class="win">+0.3626</td>
+      <td class="win">+7.25%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>18</td>
+    </tr>
+<tr class="win">
+      <td>33</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 21:11:00</td>
+      <td>0.0107280</td>
+      <td>2026/5/11 21:34:00</td>
+      <td>0.0106566</td>
+      <td>4660</td>
+      <td class="win">+0.2930</td>
+      <td class="win">+5.86%</td>
+      <td>止盈</td>
+      <td>70</td>
+      <td>23</td>
+    </tr>
+<tr class="win">
+      <td>34</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 21:53:00</td>
+      <td>0.0106540</td>
+      <td>2026/5/11 21:58:00</td>
+      <td>0.0105768</td>
+      <td>4693</td>
+      <td class="win">+0.3223</td>
+      <td class="win">+6.45%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>35</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 22:18:00</td>
+      <td>0.0106010</td>
+      <td>2026/5/11 22:25:00</td>
+      <td>0.0106492</td>
+      <td>4716</td>
+      <td class="loss">-0.2676</td>
+      <td class="loss">-5.35%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>7</td>
+    </tr>
+<tr class="win">
+      <td>36</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 22:31:00</td>
+      <td>0.0105780</td>
+      <td>2026/5/11 22:33:00</td>
+      <td>0.0104813</td>
+      <td>4726</td>
+      <td class="win">+0.4171</td>
+      <td class="win">+8.34%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>37</td>
+      <td class="short">做空</td>
+      <td>2026/5/11 22:49:00</td>
+      <td>0.0105080</td>
+      <td>2026/5/11 23:43:00</td>
+      <td>0.0105897</td>
+      <td>4758</td>
+      <td class="loss">-0.4288</td>
+      <td class="loss">-8.58%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>54</td>
+    </tr>
+<tr class="win">
+      <td>38</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 00:28:00</td>
+      <td>0.0106140</td>
+      <td>2026/5/12 00:43:00</td>
+      <td>0.0105584</td>
+      <td>4710</td>
+      <td class="win">+0.2219</td>
+      <td class="win">+4.44%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>15</td>
+    </tr>
+<tr class="loss">
+      <td>39</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 01:00:00</td>
+      <td>0.0105700</td>
+      <td>2026/5/12 01:11:00</td>
+      <td>0.0106170</td>
+      <td>4730</td>
+      <td class="loss">-0.2622</td>
+      <td class="loss">-5.24%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>40</td>
+      <td class="long">做多</td>
+      <td>2026/5/12 01:18:00</td>
+      <td>0.0106050</td>
+      <td>2026/5/12 01:24:00</td>
+      <td>0.0105643</td>
+      <td>4714</td>
+      <td class="loss">-0.2317</td>
+      <td class="loss">-4.63%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>41</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 01:49:00</td>
+      <td>0.0106020</td>
+      <td>2026/5/12 02:18:00</td>
+      <td>0.0106328</td>
+      <td>4716</td>
+      <td class="loss">-0.1852</td>
+      <td class="loss">-3.70%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>29</td>
+    </tr>
+<tr class="win">
+      <td>42</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 02:36:00</td>
+      <td>0.0106050</td>
+      <td>2026/5/12 02:42:00</td>
+      <td>0.0105545</td>
+      <td>4714</td>
+      <td class="win">+0.1980</td>
+      <td class="win">+3.96%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>43</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 02:54:00</td>
+      <td>0.0105290</td>
+      <td>2026/5/12 03:16:00</td>
+      <td>0.0104540</td>
+      <td>4748</td>
+      <td class="win">+0.3161</td>
+      <td class="win">+6.32%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>22</td>
+    </tr>
+<tr class="loss">
+      <td>44</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 04:00:00</td>
+      <td>0.0105190</td>
+      <td>2026/5/12 04:03:00</td>
+      <td>0.0105483</td>
+      <td>4753</td>
+      <td class="loss">-0.1793</td>
+      <td class="loss">-3.59%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>45</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 04:11:00</td>
+      <td>0.0105130</td>
+      <td>2026/5/12 04:33:00</td>
+      <td>0.0104685</td>
+      <td>4756</td>
+      <td class="win">+0.1717</td>
+      <td class="win">+3.43%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>22</td>
+    </tr>
+<tr class="win">
+      <td>46</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 04:43:00</td>
+      <td>0.0104580</td>
+      <td>2026/5/12 04:50:00</td>
+      <td>0.0104077</td>
+      <td>4781</td>
+      <td class="win">+0.2006</td>
+      <td class="win">+4.01%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>7</td>
+    </tr>
+<tr class="loss">
+      <td>47</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 05:02:00</td>
+      <td>0.0104280</td>
+      <td>2026/5/12 06:03:00</td>
+      <td>0.0104771</td>
+      <td>4794</td>
+      <td class="loss">-0.2756</td>
+      <td class="loss">-5.51%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>61</td>
+    </tr>
+<tr class="loss">
+      <td>48</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 06:26:00</td>
+      <td>0.0104830</td>
+      <td>2026/5/12 06:37:00</td>
+      <td>0.0105077</td>
+      <td>4769</td>
+      <td class="loss">-0.1577</td>
+      <td class="loss">-3.15%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="win">
+      <td>49</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 06:55:00</td>
+      <td>0.0105010</td>
+      <td>2026/5/12 07:04:00</td>
+      <td>0.0104564</td>
+      <td>4761</td>
+      <td class="win">+0.1724</td>
+      <td class="win">+3.45%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>50</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 07:56:00</td>
+      <td>0.0105190</td>
+      <td>2026/5/12 08:04:00</td>
+      <td>0.0105512</td>
+      <td>4753</td>
+      <td class="loss">-0.1929</td>
+      <td class="loss">-3.86%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>51</td>
+      <td class="long">做多</td>
+      <td>2026/5/12 09:24:00</td>
+      <td>0.0104140</td>
+      <td>2026/5/12 09:36:00</td>
+      <td>0.0103649</td>
+      <td>4801</td>
+      <td class="loss">-0.2755</td>
+      <td class="loss">-5.51%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>12</td>
+    </tr>
+<tr class="loss">
+      <td>52</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 10:53:00</td>
+      <td>0.0102340</td>
+      <td>2026/5/12 11:59:00</td>
+      <td>0.0102834</td>
+      <td>4885</td>
+      <td class="loss">-0.2814</td>
+      <td class="loss">-5.63%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>66</td>
+    </tr>
+<tr class="loss">
+      <td>53</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 12:11:00</td>
+      <td>0.0102250</td>
+      <td>2026/5/12 12:17:00</td>
+      <td>0.0102581</td>
+      <td>4889</td>
+      <td class="loss">-0.2020</td>
+      <td class="loss">-4.04%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>54</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 12:53:00</td>
+      <td>0.0103020</td>
+      <td>2026/5/12 14:32:00</td>
+      <td>0.0102570</td>
+      <td>4853</td>
+      <td class="win">+0.1787</td>
+      <td class="win">+3.57%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>99</td>
+    </tr>
+<tr class="win">
+      <td>55</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 15:34:00</td>
+      <td>0.0102890</td>
+      <td>2026/5/12 17:01:00</td>
+      <td>0.0102155</td>
+      <td>4859</td>
+      <td class="win">+0.3174</td>
+      <td class="win">+6.35%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>87</td>
+    </tr>
+<tr class="win">
+      <td>56</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 17:43:00</td>
+      <td>0.0102300</td>
+      <td>2026/5/12 18:32:00</td>
+      <td>0.0101714</td>
+      <td>4887</td>
+      <td class="win">+0.2464</td>
+      <td class="win">+4.93%</td>
+      <td>止盈</td>
+      <td>70</td>
+      <td>49</td>
+    </tr>
+<tr class="win">
+      <td>57</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 18:46:00</td>
+      <td>0.0101320</td>
+      <td>2026/5/12 18:49:00</td>
+      <td>0.0100700</td>
+      <td>4934</td>
+      <td class="win">+0.2662</td>
+      <td class="win">+5.32%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>58</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 19:16:00</td>
+      <td>0.0101300</td>
+      <td>2026/5/12 19:23:00</td>
+      <td>0.0100777</td>
+      <td>4935</td>
+      <td class="win">+0.2180</td>
+      <td class="win">+4.36%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>7</td>
+    </tr>
+<tr class="loss">
+      <td>59</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 19:40:00</td>
+      <td>0.0101090</td>
+      <td>2026/5/12 19:49:00</td>
+      <td>0.0101476</td>
+      <td>4946</td>
+      <td class="loss">-0.2312</td>
+      <td class="loss">-4.62%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="win">
+      <td>60</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 20:04:00</td>
+      <td>0.0101360</td>
+      <td>2026/5/12 20:20:00</td>
+      <td>0.0100844</td>
+      <td>4932</td>
+      <td class="win">+0.2145</td>
+      <td class="win">+4.29%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>16</td>
+    </tr>
+<tr class="loss">
+      <td>61</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 20:30:00</td>
+      <td>0.0100730</td>
+      <td>2026/5/12 20:34:00</td>
+      <td>0.0101146</td>
+      <td>4963</td>
+      <td class="loss">-0.2463</td>
+      <td class="loss">-4.93%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>62</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 21:19:00</td>
+      <td>0.0102000</td>
+      <td>2026/5/12 21:22:00</td>
+      <td>0.0102319</td>
+      <td>4901</td>
+      <td class="loss">-0.1963</td>
+      <td class="loss">-3.93%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="loss">
+      <td>63</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 21:33:00</td>
+      <td>0.0102010</td>
+      <td>2026/5/12 21:45:00</td>
+      <td>0.0102468</td>
+      <td>4901</td>
+      <td class="loss">-0.2643</td>
+      <td class="loss">-5.29%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>12</td>
+    </tr>
+<tr class="loss">
+      <td>64</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 21:52:00</td>
+      <td>0.0102200</td>
+      <td>2026/5/12 22:16:00</td>
+      <td>0.0102628</td>
+      <td>4892</td>
+      <td class="loss">-0.2493</td>
+      <td class="loss">-4.99%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>24</td>
+    </tr>
+<tr class="win">
+      <td>65</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 22:27:00</td>
+      <td>0.0102090</td>
+      <td>2026/5/12 22:31:00</td>
+      <td>0.0101540</td>
+      <td>4897</td>
+      <td class="win">+0.2292</td>
+      <td class="win">+4.58%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>66</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 22:50:00</td>
+      <td>0.0100570</td>
+      <td>2026/5/12 23:03:00</td>
+      <td>0.0101128</td>
+      <td>4971</td>
+      <td class="loss">-0.3174</td>
+      <td class="loss">-6.35%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>13</td>
+    </tr>
+<tr class="loss">
+      <td>67</td>
+      <td class="short">做空</td>
+      <td>2026/5/12 23:16:00</td>
+      <td>0.0100810</td>
+      <td>2026/5/12 23:34:00</td>
+      <td>0.0101188</td>
+      <td>4959</td>
+      <td class="loss">-0.2275</td>
+      <td class="loss">-4.55%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>18</td>
+    </tr>
+<tr class="win">
+      <td>68</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 01:12:00</td>
+      <td>0.0102400</td>
+      <td>2026/5/13 01:20:00</td>
+      <td>0.0103066</td>
+      <td>4882</td>
+      <td class="win">+0.2852</td>
+      <td class="win">+5.70%</td>
+      <td>止盈</td>
+      <td>65</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>69</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 02:02:00</td>
+      <td>0.0103810</td>
+      <td>2026/5/13 04:43:00</td>
+      <td>0.0103239</td>
+      <td>4816</td>
+      <td class="loss">-0.3146</td>
+      <td class="loss">-6.29%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>161</td>
+    </tr>
+<tr class="win">
+      <td>70</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 05:00:00</td>
+      <td>0.0103410</td>
+      <td>2026/5/13 05:44:00</td>
+      <td>0.0103861</td>
+      <td>4835</td>
+      <td class="win">+0.1782</td>
+      <td class="win">+3.56%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>44</td>
+    </tr>
+<tr class="loss">
+      <td>71</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 06:02:00</td>
+      <td>0.0103590</td>
+      <td>2026/5/13 06:10:00</td>
+      <td>0.0103140</td>
+      <td>4826</td>
+      <td class="loss">-0.2572</td>
+      <td class="loss">-5.14%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>72</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 06:18:00</td>
+      <td>0.0103580</td>
+      <td>2026/5/13 06:37:00</td>
+      <td>0.0103164</td>
+      <td>4827</td>
+      <td class="loss">-0.2405</td>
+      <td class="loss">-4.81%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>19</td>
+    </tr>
+<tr class="loss">
+      <td>73</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 06:52:00</td>
+      <td>0.0103350</td>
+      <td>2026/5/13 06:56:00</td>
+      <td>0.0103027</td>
+      <td>4837</td>
+      <td class="loss">-0.1962</td>
+      <td class="loss">-3.92%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>74</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 07:01:00</td>
+      <td>0.0103350</td>
+      <td>2026/5/13 07:10:00</td>
+      <td>0.0103050</td>
+      <td>4837</td>
+      <td class="loss">-0.1849</td>
+      <td class="loss">-3.70%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="win">
+      <td>75</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 07:37:00</td>
+      <td>0.0102900</td>
+      <td>2026/5/13 07:39:00</td>
+      <td>0.0102506</td>
+      <td>4859</td>
+      <td class="win">+0.1513</td>
+      <td class="win">+3.03%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>76</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 07:54:00</td>
+      <td>0.0102600</td>
+      <td>2026/5/13 08:02:00</td>
+      <td>0.0102919</td>
+      <td>4873</td>
+      <td class="loss">-0.1957</td>
+      <td class="loss">-3.91%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>77</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 08:44:00</td>
+      <td>0.0104490</td>
+      <td>2026/5/13 08:45:00</td>
+      <td>0.0104057</td>
+      <td>4785</td>
+      <td class="loss">-0.2471</td>
+      <td class="loss">-4.94%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>1</td>
+    </tr>
+<tr class="win">
+      <td>78</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 09:03:00</td>
+      <td>0.0104130</td>
+      <td>2026/5/13 09:39:00</td>
+      <td>0.0104727</td>
+      <td>4801</td>
+      <td class="win">+0.2467</td>
+      <td class="win">+4.93%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>36</td>
+    </tr>
+<tr class="win">
+      <td>79</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 10:24:00</td>
+      <td>0.0105220</td>
+      <td>2026/5/13 11:25:00</td>
+      <td>0.0105903</td>
+      <td>4751</td>
+      <td class="win">+0.2846</td>
+      <td class="win">+5.69%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>61</td>
+    </tr>
+<tr class="loss">
+      <td>80</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 12:14:00</td>
+      <td>0.0105550</td>
+      <td>2026/5/13 12:28:00</td>
+      <td>0.0105168</td>
+      <td>4737</td>
+      <td class="loss">-0.2210</td>
+      <td class="loss">-4.42%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>14</td>
+    </tr>
+<tr class="loss">
+      <td>81</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 13:11:00</td>
+      <td>0.0104820</td>
+      <td>2026/5/13 13:17:00</td>
+      <td>0.0104456</td>
+      <td>4770</td>
+      <td class="loss">-0.2135</td>
+      <td class="loss">-4.27%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>82</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 14:21:00</td>
+      <td>0.0103360</td>
+      <td>2026/5/13 14:22:00</td>
+      <td>0.0102777</td>
+      <td>4837</td>
+      <td class="win">+0.2420</td>
+      <td class="win">+4.84%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>1</td>
+    </tr>
+<tr class="loss">
+      <td>83</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 14:40:00</td>
+      <td>0.0103570</td>
+      <td>2026/5/13 14:46:00</td>
+      <td>0.0103932</td>
+      <td>4827</td>
+      <td class="loss">-0.2148</td>
+      <td class="loss">-4.30%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>84</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 15:11:00</td>
+      <td>0.0103580</td>
+      <td>2026/5/13 15:21:00</td>
+      <td>0.0103895</td>
+      <td>4827</td>
+      <td class="loss">-0.1921</td>
+      <td class="loss">-3.84%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>10</td>
+    </tr>
+<tr class="win">
+      <td>85</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 15:34:00</td>
+      <td>0.0103300</td>
+      <td>2026/5/13 15:43:00</td>
+      <td>0.0102739</td>
+      <td>4840</td>
+      <td class="win">+0.2315</td>
+      <td class="win">+4.63%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>86</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 15:53:00</td>
+      <td>0.0102940</td>
+      <td>2026/5/13 16:17:00</td>
+      <td>0.0103396</td>
+      <td>4857</td>
+      <td class="loss">-0.2616</td>
+      <td class="loss">-5.23%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>24</td>
+    </tr>
+<tr class="win">
+      <td>87</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 16:50:00</td>
+      <td>0.0105180</td>
+      <td>2026/5/13 16:52:00</td>
+      <td>0.0106238</td>
+      <td>4753</td>
+      <td class="win">+0.4629</td>
+      <td class="win">+9.26%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="win">
+      <td>88</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 17:27:00</td>
+      <td>0.0108120</td>
+      <td>2026/5/13 17:30:00</td>
+      <td>0.0109643</td>
+      <td>4624</td>
+      <td class="win">+0.6640</td>
+      <td class="win">+13.28%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="loss">
+      <td>89</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 18:01:00</td>
+      <td>0.0106900</td>
+      <td>2026/5/13 18:07:00</td>
+      <td>0.0105917</td>
+      <td>4677</td>
+      <td class="loss">-0.4996</td>
+      <td class="loss">-9.99%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>90</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 18:47:00</td>
+      <td>0.0104910</td>
+      <td>2026/5/13 18:55:00</td>
+      <td>0.0105605</td>
+      <td>4765</td>
+      <td class="win">+0.2912</td>
+      <td class="win">+5.82%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>91</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 19:04:00</td>
+      <td>0.0104840</td>
+      <td>2026/5/13 19:18:00</td>
+      <td>0.0105319</td>
+      <td>4769</td>
+      <td class="loss">-0.2685</td>
+      <td class="loss">-5.37%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>14</td>
+    </tr>
+<tr class="win">
+      <td>92</td>
+      <td class="long">做多</td>
+      <td>2026/5/13 20:04:00</td>
+      <td>0.0104850</td>
+      <td>2026/5/13 20:12:00</td>
+      <td>0.0105758</td>
+      <td>4768</td>
+      <td class="win">+0.3927</td>
+      <td class="win">+7.85%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>8</td>
+    </tr>
+<tr class="win">
+      <td>93</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 21:20:00</td>
+      <td>0.0102120</td>
+      <td>2026/5/13 21:29:00</td>
+      <td>0.0101184</td>
+      <td>4896</td>
+      <td class="win">+0.4185</td>
+      <td class="win">+8.37%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>94</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 21:46:00</td>
+      <td>0.0100800</td>
+      <td>2026/5/13 21:53:00</td>
+      <td>0.0101678</td>
+      <td>4960</td>
+      <td class="loss">-0.4757</td>
+      <td class="loss">-9.51%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>7</td>
+    </tr>
+<tr class="loss">
+      <td>95</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 22:49:00</td>
+      <td>0.0101970</td>
+      <td>2026/5/13 23:01:00</td>
+      <td>0.0102636</td>
+      <td>4903</td>
+      <td class="loss">-0.3668</td>
+      <td class="loss">-7.34%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>12</td>
+    </tr>
+<tr class="win">
+      <td>96</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 23:11:00</td>
+      <td>0.0101870</td>
+      <td>2026/5/13 23:12:00</td>
+      <td>0.0100973</td>
+      <td>4908</td>
+      <td class="win">+0.4004</td>
+      <td class="win">+8.01%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>1</td>
+    </tr>
+<tr class="win">
+      <td>97</td>
+      <td class="short">做空</td>
+      <td>2026/5/13 23:57:00</td>
+      <td>0.0096780</td>
+      <td>2026/5/13 23:59:00</td>
+      <td>0.0095472</td>
+      <td>5166</td>
+      <td class="win">+0.6360</td>
+      <td class="win">+12.72%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="win">
+      <td>98</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 00:45:00</td>
+      <td>0.0096320</td>
+      <td>2026/5/14 00:59:00</td>
+      <td>0.0095497</td>
+      <td>5191</td>
+      <td class="win">+0.3872</td>
+      <td class="win">+7.74%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>14</td>
+    </tr>
+<tr class="loss">
+      <td>99</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 01:06:00</td>
+      <td>0.0096120</td>
+      <td>2026/5/14 01:09:00</td>
+      <td>0.0096682</td>
+      <td>5201</td>
+      <td class="loss">-0.3324</td>
+      <td class="loss">-6.65%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="loss">
+      <td>100</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 01:17:00</td>
+      <td>0.0096050</td>
+      <td>2026/5/14 01:33:00</td>
+      <td>0.0096693</td>
+      <td>5205</td>
+      <td class="loss">-0.3749</td>
+      <td class="loss">-7.50%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>16</td>
+    </tr>
+<tr class="loss">
+      <td>101</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 01:41:00</td>
+      <td>0.0096280</td>
+      <td>2026/5/14 03:05:00</td>
+      <td>0.0095709</td>
+      <td>5193</td>
+      <td class="loss">-0.3366</td>
+      <td class="loss">-6.73%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>84</td>
+    </tr>
+<tr class="win">
+      <td>102</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 04:00:00</td>
+      <td>0.0094900</td>
+      <td>2026/5/14 04:31:00</td>
+      <td>0.0095518</td>
+      <td>5268</td>
+      <td class="win">+0.2853</td>
+      <td class="win">+5.71%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>31</td>
+    </tr>
+<tr class="loss">
+      <td>103</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 04:55:00</td>
+      <td>0.0095730</td>
+      <td>2026/5/14 05:01:00</td>
+      <td>0.0096102</td>
+      <td>5223</td>
+      <td class="loss">-0.2342</td>
+      <td class="loss">-4.68%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>104</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 06:02:00</td>
+      <td>0.0094610</td>
+      <td>2026/5/14 06:41:00</td>
+      <td>0.0095146</td>
+      <td>5284</td>
+      <td class="loss">-0.3231</td>
+      <td class="loss">-6.46%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>39</td>
+    </tr>
+<tr class="loss">
+      <td>105</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 07:02:00</td>
+      <td>0.0095030</td>
+      <td>2026/5/14 07:20:00</td>
+      <td>0.0095406</td>
+      <td>5261</td>
+      <td class="loss">-0.2377</td>
+      <td class="loss">-4.75%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>18</td>
+    </tr>
+<tr class="loss">
+      <td>106</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 07:59:00</td>
+      <td>0.0095880</td>
+      <td>2026/5/14 08:01:00</td>
+      <td>0.0096195</td>
+      <td>5214</td>
+      <td class="loss">-0.2042</td>
+      <td class="loss">-4.08%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>107</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 08:48:00</td>
+      <td>0.0097430</td>
+      <td>2026/5/14 08:50:00</td>
+      <td>0.0097052</td>
+      <td>5131</td>
+      <td class="loss">-0.2338</td>
+      <td class="loss">-4.68%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>108</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 08:57:00</td>
+      <td>0.0097270</td>
+      <td>2026/5/14 09:10:00</td>
+      <td>0.0096945</td>
+      <td>5140</td>
+      <td class="loss">-0.2067</td>
+      <td class="loss">-4.13%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>13</td>
+    </tr>
+<tr class="loss">
+      <td>109</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 09:34:00</td>
+      <td>0.0096980</td>
+      <td>2026/5/14 09:46:00</td>
+      <td>0.0096676</td>
+      <td>5155</td>
+      <td class="loss">-0.1967</td>
+      <td class="loss">-3.93%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>12</td>
+    </tr>
+<tr class="loss">
+      <td>110</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 09:55:00</td>
+      <td>0.0096930</td>
+      <td>2026/5/14 10:06:00</td>
+      <td>0.0096528</td>
+      <td>5158</td>
+      <td class="loss">-0.2475</td>
+      <td class="loss">-4.95%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>111</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 10:20:00</td>
+      <td>0.0096680</td>
+      <td>2026/5/14 10:41:00</td>
+      <td>0.0096407</td>
+      <td>5171</td>
+      <td class="loss">-0.1812</td>
+      <td class="loss">-3.62%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>21</td>
+    </tr>
+<tr class="loss">
+      <td>112</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 11:01:00</td>
+      <td>0.0096500</td>
+      <td>2026/5/14 11:05:00</td>
+      <td>0.0096218</td>
+      <td>5181</td>
+      <td class="loss">-0.1863</td>
+      <td class="loss">-3.73%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>113</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 11:15:00</td>
+      <td>0.0096180</td>
+      <td>2026/5/14 11:20:00</td>
+      <td>0.0095768</td>
+      <td>5198</td>
+      <td class="loss">-0.2543</td>
+      <td class="loss">-5.09%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>114</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 11:27:00</td>
+      <td>0.0096340</td>
+      <td>2026/5/14 11:38:00</td>
+      <td>0.0095847</td>
+      <td>5189</td>
+      <td class="loss">-0.2956</td>
+      <td class="loss">-5.91%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>115</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 12:31:00</td>
+      <td>0.0095390</td>
+      <td>2026/5/14 13:27:00</td>
+      <td>0.0095849</td>
+      <td>5241</td>
+      <td class="loss">-0.2805</td>
+      <td class="loss">-5.61%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>56</td>
+    </tr>
+<tr class="loss">
+      <td>116</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 13:41:00</td>
+      <td>0.0095550</td>
+      <td>2026/5/14 13:50:00</td>
+      <td>0.0095966</td>
+      <td>5232</td>
+      <td class="loss">-0.2579</td>
+      <td class="loss">-5.16%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>9</td>
+    </tr>
+<tr class="win">
+      <td>117</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 13:56:00</td>
+      <td>0.0095570</td>
+      <td>2026/5/14 14:37:00</td>
+      <td>0.0094952</td>
+      <td>5231</td>
+      <td class="win">+0.2833</td>
+      <td class="win">+5.67%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>41</td>
+    </tr>
+<tr class="loss">
+      <td>118</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 15:28:00</td>
+      <td>0.0091340</td>
+      <td>2026/5/14 15:35:00</td>
+      <td>0.0092115</td>
+      <td>5474</td>
+      <td class="loss">-0.4645</td>
+      <td class="loss">-9.29%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>7</td>
+    </tr>
+<tr class="loss">
+      <td>119</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 15:55:00</td>
+      <td>0.0092090</td>
+      <td>2026/5/14 16:09:00</td>
+      <td>0.0092537</td>
+      <td>5429</td>
+      <td class="loss">-0.2827</td>
+      <td class="loss">-5.65%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>14</td>
+    </tr>
+<tr class="win">
+      <td>120</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 16:19:00</td>
+      <td>0.0092310</td>
+      <td>2026/5/14 16:24:00</td>
+      <td>0.0091619</td>
+      <td>5416</td>
+      <td class="win">+0.3346</td>
+      <td class="win">+6.69%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>121</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 17:27:00</td>
+      <td>0.0092180</td>
+      <td>2026/5/14 17:38:00</td>
+      <td>0.0092596</td>
+      <td>5424</td>
+      <td class="loss">-0.2656</td>
+      <td class="loss">-5.31%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>122</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 17:50:00</td>
+      <td>0.0092210</td>
+      <td>2026/5/14 18:10:00</td>
+      <td>0.0092640</td>
+      <td>5422</td>
+      <td class="loss">-0.2731</td>
+      <td class="loss">-5.46%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>20</td>
+    </tr>
+<tr class="win">
+      <td>123</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 18:29:00</td>
+      <td>0.0092580</td>
+      <td>2026/5/14 19:30:00</td>
+      <td>0.0091702</td>
+      <td>5400</td>
+      <td class="win">+0.4345</td>
+      <td class="win">+8.69%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>61</td>
+    </tr>
+<tr class="win">
+      <td>124</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 20:34:00</td>
+      <td>0.0091270</td>
+      <td>2026/5/14 20:52:00</td>
+      <td>0.0091866</td>
+      <td>5478</td>
+      <td class="win">+0.2864</td>
+      <td class="win">+5.73%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>18</td>
+    </tr>
+<tr class="loss">
+      <td>125</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 21:38:00</td>
+      <td>0.0091920</td>
+      <td>2026/5/14 21:47:00</td>
+      <td>0.0092429</td>
+      <td>5439</td>
+      <td class="loss">-0.3172</td>
+      <td class="loss">-6.34%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>126</td>
+      <td class="short">做空</td>
+      <td>2026/5/14 22:06:00</td>
+      <td>0.0092100</td>
+      <td>2026/5/14 22:14:00</td>
+      <td>0.0092527</td>
+      <td>5428</td>
+      <td class="loss">-0.2716</td>
+      <td class="loss">-5.43%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>127</td>
+      <td class="long">做多</td>
+      <td>2026/5/14 23:16:00</td>
+      <td>0.0097530</td>
+      <td>2026/5/15 00:51:00</td>
+      <td>0.0096360</td>
+      <td>5126</td>
+      <td class="loss">-0.6394</td>
+      <td class="loss">-12.79%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>95</td>
+    </tr>
+<tr class="loss">
+      <td>128</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 01:07:00</td>
+      <td>0.0097260</td>
+      <td>2026/5/15 01:16:00</td>
+      <td>0.0096713</td>
+      <td>5140</td>
+      <td class="loss">-0.3211</td>
+      <td class="loss">-6.42%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>129</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 01:29:00</td>
+      <td>0.0097070</td>
+      <td>2026/5/15 01:35:00</td>
+      <td>0.0097625</td>
+      <td>5150</td>
+      <td class="loss">-0.3261</td>
+      <td class="loss">-6.52%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>130</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 02:12:00</td>
+      <td>0.0097580</td>
+      <td>2026/5/15 02:15:00</td>
+      <td>0.0097170</td>
+      <td>5124</td>
+      <td class="loss">-0.2498</td>
+      <td class="loss">-5.00%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="loss">
+      <td>131</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 02:22:00</td>
+      <td>0.0097430</td>
+      <td>2026/5/15 02:50:00</td>
+      <td>0.0097061</td>
+      <td>5131</td>
+      <td class="loss">-0.2293</td>
+      <td class="loss">-4.59%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>28</td>
+    </tr>
+<tr class="loss">
+      <td>132</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 02:57:00</td>
+      <td>0.0097580</td>
+      <td>2026/5/15 03:15:00</td>
+      <td>0.0097235</td>
+      <td>5124</td>
+      <td class="loss">-0.2166</td>
+      <td class="loss">-4.33%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>18</td>
+    </tr>
+<tr class="loss">
+      <td>133</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 03:32:00</td>
+      <td>0.0097450</td>
+      <td>2026/5/15 03:38:00</td>
+      <td>0.0097171</td>
+      <td>5130</td>
+      <td class="loss">-0.1832</td>
+      <td class="loss">-3.66%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>134</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 04:08:00</td>
+      <td>0.0097440</td>
+      <td>2026/5/15 04:46:00</td>
+      <td>0.0097794</td>
+      <td>5131</td>
+      <td class="loss">-0.2217</td>
+      <td class="loss">-4.43%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>38</td>
+    </tr>
+<tr class="win">
+      <td>135</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 05:24:00</td>
+      <td>0.0097450</td>
+      <td>2026/5/15 05:28:00</td>
+      <td>0.0097862</td>
+      <td>5130</td>
+      <td class="win">+0.1712</td>
+      <td class="win">+3.42%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>136</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 06:33:00</td>
+      <td>0.0098430</td>
+      <td>2026/5/15 06:46:00</td>
+      <td>0.0098049</td>
+      <td>5079</td>
+      <td class="loss">-0.2336</td>
+      <td class="loss">-4.67%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>13</td>
+    </tr>
+<tr class="win">
+      <td>137</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 07:57:00</td>
+      <td>0.0097680</td>
+      <td>2026/5/15 08:14:00</td>
+      <td>0.0098200</td>
+      <td>5118</td>
+      <td class="win">+0.2260</td>
+      <td class="win">+4.52%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>17</td>
+    </tr>
+<tr class="loss">
+      <td>138</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 08:45:00</td>
+      <td>0.0098300</td>
+      <td>2026/5/15 09:14:00</td>
+      <td>0.0097863</td>
+      <td>5086</td>
+      <td class="loss">-0.2624</td>
+      <td class="loss">-5.25%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>29</td>
+    </tr>
+<tr class="loss">
+      <td>139</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 09:37:00</td>
+      <td>0.0098110</td>
+      <td>2026/5/15 09:43:00</td>
+      <td>0.0097667</td>
+      <td>5096</td>
+      <td class="loss">-0.2654</td>
+      <td class="loss">-5.31%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>140</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 09:58:00</td>
+      <td>0.0098350</td>
+      <td>2026/5/15 10:03:00</td>
+      <td>0.0097751</td>
+      <td>5083</td>
+      <td class="loss">-0.3445</td>
+      <td class="loss">-6.89%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>141</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 10:23:00</td>
+      <td>0.0097830</td>
+      <td>2026/5/15 10:33:00</td>
+      <td>0.0097341</td>
+      <td>5110</td>
+      <td class="loss">-0.2899</td>
+      <td class="loss">-5.80%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>10</td>
+    </tr>
+<tr class="win">
+      <td>142</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 11:08:00</td>
+      <td>0.0097670</td>
+      <td>2026/5/15 12:44:00</td>
+      <td>0.0097083</td>
+      <td>5119</td>
+      <td class="win">+0.2608</td>
+      <td class="win">+5.22%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>96</td>
+    </tr>
+<tr class="win">
+      <td>143</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 13:31:00</td>
+      <td>0.0095810</td>
+      <td>2026/5/15 13:34:00</td>
+      <td>0.0095162</td>
+      <td>5218</td>
+      <td class="win">+0.2980</td>
+      <td class="win">+5.96%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>144</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 13:46:00</td>
+      <td>0.0094800</td>
+      <td>2026/5/15 13:58:00</td>
+      <td>0.0093789</td>
+      <td>5274</td>
+      <td class="win">+0.4934</td>
+      <td class="win">+9.87%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>12</td>
+    </tr>
+<tr class="loss">
+      <td>145</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 16:03:00</td>
+      <td>0.0095950</td>
+      <td>2026/5/15 17:11:00</td>
+      <td>0.0096389</td>
+      <td>5211</td>
+      <td class="loss">-0.2686</td>
+      <td class="loss">-5.37%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>68</td>
+    </tr>
+<tr class="loss">
+      <td>146</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 17:20:00</td>
+      <td>0.0095760</td>
+      <td>2026/5/15 17:23:00</td>
+      <td>0.0096155</td>
+      <td>5221</td>
+      <td class="loss">-0.2461</td>
+      <td class="loss">-4.92%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>147</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 17:28:00</td>
+      <td>0.0095800</td>
+      <td>2026/5/15 17:41:00</td>
+      <td>0.0095112</td>
+      <td>5219</td>
+      <td class="win">+0.3195</td>
+      <td class="win">+6.39%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>13</td>
+    </tr>
+<tr class="loss">
+      <td>148</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 18:33:00</td>
+      <td>0.0097320</td>
+      <td>2026/5/15 18:34:00</td>
+      <td>0.0096613</td>
+      <td>5137</td>
+      <td class="loss">-0.4032</td>
+      <td class="loss">-8.06%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>1</td>
+    </tr>
+<tr class="loss">
+      <td>149</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 18:45:00</td>
+      <td>0.0097730</td>
+      <td>2026/5/15 19:02:00</td>
+      <td>0.0096976</td>
+      <td>5116</td>
+      <td class="loss">-0.4258</td>
+      <td class="loss">-8.52%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>17</td>
+    </tr>
+<tr class="win">
+      <td>150</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 19:37:00</td>
+      <td>0.0096910</td>
+      <td>2026/5/15 19:39:00</td>
+      <td>0.0097513</td>
+      <td>5159</td>
+      <td class="win">+0.2708</td>
+      <td class="win">+5.42%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>151</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 20:20:00</td>
+      <td>0.0096980</td>
+      <td>2026/5/15 20:27:00</td>
+      <td>0.0096421</td>
+      <td>5155</td>
+      <td class="loss">-0.3282</td>
+      <td class="loss">-6.56%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>7</td>
+    </tr>
+<tr class="win">
+      <td>152</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 20:45:00</td>
+      <td>0.0095370</td>
+      <td>2026/5/15 20:51:00</td>
+      <td>0.0094502</td>
+      <td>5242</td>
+      <td class="win">+0.4152</td>
+      <td class="win">+8.30%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>153</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 21:01:00</td>
+      <td>0.0094760</td>
+      <td>2026/5/15 21:33:00</td>
+      <td>0.0093797</td>
+      <td>5276</td>
+      <td class="win">+0.4681</td>
+      <td class="win">+9.36%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>32</td>
+    </tr>
+<tr class="win">
+      <td>154</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 22:29:00</td>
+      <td>0.0089750</td>
+      <td>2026/5/15 22:46:00</td>
+      <td>0.0088438</td>
+      <td>5571</td>
+      <td class="win">+0.6914</td>
+      <td class="win">+13.83%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>17</td>
+    </tr>
+<tr class="loss">
+      <td>155</td>
+      <td class="long">做多</td>
+      <td>2026/5/15 23:24:00</td>
+      <td>0.0089210</td>
+      <td>2026/5/15 23:27:00</td>
+      <td>0.0088554</td>
+      <td>5604</td>
+      <td class="loss">-0.4073</td>
+      <td class="loss">-8.15%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>156</td>
+      <td class="short">做空</td>
+      <td>2026/5/15 23:39:00</td>
+      <td>0.0088420</td>
+      <td>2026/5/15 23:45:00</td>
+      <td>0.0087664</td>
+      <td>5654</td>
+      <td class="win">+0.3874</td>
+      <td class="win">+7.75%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>157</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 00:11:00</td>
+      <td>0.0088100</td>
+      <td>2026/5/16 00:18:00</td>
+      <td>0.0088502</td>
+      <td>5675</td>
+      <td class="loss">-0.2681</td>
+      <td class="loss">-5.36%</td>
+      <td>止损</td>
+      <td>75</td>
+      <td>7</td>
+    </tr>
+<tr class="loss">
+      <td>158</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 01:17:00</td>
+      <td>0.0089190</td>
+      <td>2026/5/16 01:26:00</td>
+      <td>0.0089514</td>
+      <td>5606</td>
+      <td class="loss">-0.2215</td>
+      <td class="loss">-4.43%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>159</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 01:31:00</td>
+      <td>0.0089140</td>
+      <td>2026/5/16 01:55:00</td>
+      <td>0.0089460</td>
+      <td>5609</td>
+      <td class="loss">-0.2195</td>
+      <td class="loss">-4.39%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>24</td>
+    </tr>
+<tr class="loss">
+      <td>160</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 02:17:00</td>
+      <td>0.0089640</td>
+      <td>2026/5/16 02:31:00</td>
+      <td>0.0089925</td>
+      <td>5577</td>
+      <td class="loss">-0.1989</td>
+      <td class="loss">-3.98%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>14</td>
+    </tr>
+<tr class="loss">
+      <td>161</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 02:47:00</td>
+      <td>0.0089790</td>
+      <td>2026/5/16 02:55:00</td>
+      <td>0.0090081</td>
+      <td>5568</td>
+      <td class="loss">-0.2021</td>
+      <td class="loss">-4.04%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>162</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 03:02:00</td>
+      <td>0.0089830</td>
+      <td>2026/5/16 03:21:00</td>
+      <td>0.0090096</td>
+      <td>5566</td>
+      <td class="loss">-0.1878</td>
+      <td class="loss">-3.76%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>19</td>
+    </tr>
+<tr class="win">
+      <td>163</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 03:41:00</td>
+      <td>0.0090050</td>
+      <td>2026/5/16 04:09:00</td>
+      <td>0.0089588</td>
+      <td>5552</td>
+      <td class="win">+0.2164</td>
+      <td class="win">+4.33%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>28</td>
+    </tr>
+<tr class="loss">
+      <td>164</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 04:34:00</td>
+      <td>0.0089710</td>
+      <td>2026/5/16 04:39:00</td>
+      <td>0.0089970</td>
+      <td>5573</td>
+      <td class="loss">-0.1847</td>
+      <td class="loss">-3.69%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>165</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 04:45:00</td>
+      <td>0.0089760</td>
+      <td>2026/5/16 05:03:00</td>
+      <td>0.0090015</td>
+      <td>5570</td>
+      <td class="loss">-0.1823</td>
+      <td class="loss">-3.65%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>18</td>
+    </tr>
+<tr class="loss">
+      <td>166</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 05:17:00</td>
+      <td>0.0089870</td>
+      <td>2026/5/16 05:26:00</td>
+      <td>0.0090068</td>
+      <td>5563</td>
+      <td class="loss">-0.1502</td>
+      <td class="loss">-3.00%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>167</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 05:33:00</td>
+      <td>0.0089870</td>
+      <td>2026/5/16 05:44:00</td>
+      <td>0.0090076</td>
+      <td>5563</td>
+      <td class="loss">-0.1545</td>
+      <td class="loss">-3.09%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>168</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 05:58:00</td>
+      <td>0.0089960</td>
+      <td>2026/5/16 06:43:00</td>
+      <td>0.0089682</td>
+      <td>5558</td>
+      <td class="loss">-0.1943</td>
+      <td class="loss">-3.89%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>45</td>
+    </tr>
+<tr class="win">
+      <td>169</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 07:21:00</td>
+      <td>0.0089240</td>
+      <td>2026/5/16 07:23:00</td>
+      <td>0.0089570</td>
+      <td>5602</td>
+      <td class="win">+0.1447</td>
+      <td class="win">+2.89%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="win">
+      <td>170</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 07:40:00</td>
+      <td>0.0089510</td>
+      <td>2026/5/16 07:48:00</td>
+      <td>0.0089834</td>
+      <td>5585</td>
+      <td class="win">+0.1410</td>
+      <td class="win">+2.82%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>8</td>
+    </tr>
+<tr class="loss">
+      <td>171</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 07:59:00</td>
+      <td>0.0089390</td>
+      <td>2026/5/16 08:07:00</td>
+      <td>0.0089705</td>
+      <td>5593</td>
+      <td class="loss">-0.2162</td>
+      <td class="loss">-4.32%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>8</td>
+    </tr>
+<tr class="win">
+      <td>172</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 08:37:00</td>
+      <td>0.0090450</td>
+      <td>2026/5/16 08:41:00</td>
+      <td>0.0090863</td>
+      <td>5527</td>
+      <td class="win">+0.1882</td>
+      <td class="win">+3.76%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>173</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 08:51:00</td>
+      <td>0.0091060</td>
+      <td>2026/5/16 08:56:00</td>
+      <td>0.0090625</td>
+      <td>5490</td>
+      <td class="loss">-0.2787</td>
+      <td class="loss">-5.57%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="loss">
+      <td>174</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 09:17:00</td>
+      <td>0.0090720</td>
+      <td>2026/5/16 09:35:00</td>
+      <td>0.0090320</td>
+      <td>5511</td>
+      <td class="loss">-0.2602</td>
+      <td class="loss">-5.20%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>18</td>
+    </tr>
+<tr class="loss">
+      <td>175</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 09:56:00</td>
+      <td>0.0090530</td>
+      <td>2026/5/16 10:24:00</td>
+      <td>0.0090262</td>
+      <td>5523</td>
+      <td class="loss">-0.1878</td>
+      <td class="loss">-3.76%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>28</td>
+    </tr>
+<tr class="win">
+      <td>176</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 10:36:00</td>
+      <td>0.0090410</td>
+      <td>2026/5/16 10:42:00</td>
+      <td>0.0090873</td>
+      <td>5530</td>
+      <td class="win">+0.2159</td>
+      <td class="win">+4.32%</td>
+      <td>止盈</td>
+      <td>65</td>
+      <td>6</td>
+    </tr>
+<tr class="win">
+      <td>177</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 11:05:00</td>
+      <td>0.0091040</td>
+      <td>2026/5/16 11:21:00</td>
+      <td>0.0091478</td>
+      <td>5492</td>
+      <td class="win">+0.2006</td>
+      <td class="win">+4.01%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>16</td>
+    </tr>
+<tr class="win">
+      <td>178</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 11:38:00</td>
+      <td>0.0091600</td>
+      <td>2026/5/16 11:43:00</td>
+      <td>0.0092103</td>
+      <td>5458</td>
+      <td class="win">+0.2345</td>
+      <td class="win">+4.69%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="win">
+      <td>179</td>
+      <td class="long">做多</td>
+      <td>2026/5/16 12:41:00</td>
+      <td>0.0090650</td>
+      <td>2026/5/16 13:11:00</td>
+      <td>0.0091304</td>
+      <td>5515</td>
+      <td class="win">+0.3204</td>
+      <td class="win">+6.41%</td>
+      <td>止盈</td>
+      <td>70</td>
+      <td>30</td>
+    </tr>
+<tr class="win">
+      <td>180</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 14:41:00</td>
+      <td>0.0090160</td>
+      <td>2026/5/16 14:44:00</td>
+      <td>0.0089410</td>
+      <td>5545</td>
+      <td class="win">+0.3760</td>
+      <td class="win">+7.52%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>181</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 15:01:00</td>
+      <td>0.0089120</td>
+      <td>2026/5/16 15:13:00</td>
+      <td>0.0088352</td>
+      <td>5610</td>
+      <td class="win">+0.3913</td>
+      <td class="win">+7.83%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>12</td>
+    </tr>
+<tr class="loss">
+      <td>182</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 15:55:00</td>
+      <td>0.0087950</td>
+      <td>2026/5/16 16:05:00</td>
+      <td>0.0088511</td>
+      <td>5685</td>
+      <td class="loss">-0.3592</td>
+      <td class="loss">-7.18%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>10</td>
+    </tr>
+<tr class="loss">
+      <td>183</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 16:25:00</td>
+      <td>0.0088430</td>
+      <td>2026/5/16 16:45:00</td>
+      <td>0.0088837</td>
+      <td>5654</td>
+      <td class="loss">-0.2700</td>
+      <td class="loss">-5.40%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>20</td>
+    </tr>
+<tr class="loss">
+      <td>184</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 16:57:00</td>
+      <td>0.0088400</td>
+      <td>2026/5/16 17:05:00</td>
+      <td>0.0088764</td>
+      <td>5656</td>
+      <td class="loss">-0.2459</td>
+      <td class="loss">-4.92%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>8</td>
+    </tr>
+<tr class="win">
+      <td>185</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 17:14:00</td>
+      <td>0.0088160</td>
+      <td>2026/5/16 17:17:00</td>
+      <td>0.0087568</td>
+      <td>5671</td>
+      <td class="win">+0.2959</td>
+      <td class="win">+5.92%</td>
+      <td>止盈</td>
+      <td>75</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>186</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 17:56:00</td>
+      <td>0.0087180</td>
+      <td>2026/5/16 18:07:00</td>
+      <td>0.0086514</td>
+      <td>5735</td>
+      <td class="win">+0.3423</td>
+      <td class="win">+6.85%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="win">
+      <td>187</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 18:32:00</td>
+      <td>0.0085720</td>
+      <td>2026/5/16 18:41:00</td>
+      <td>0.0084803</td>
+      <td>5832</td>
+      <td class="win">+0.4952</td>
+      <td class="win">+9.90%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>188</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 19:24:00</td>
+      <td>0.0085330</td>
+      <td>2026/5/16 19:41:00</td>
+      <td>0.0085699</td>
+      <td>5859</td>
+      <td class="loss">-0.2561</td>
+      <td class="loss">-5.12%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>17</td>
+    </tr>
+<tr class="win">
+      <td>189</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 20:11:00</td>
+      <td>0.0085840</td>
+      <td>2026/5/16 20:28:00</td>
+      <td>0.0085369</td>
+      <td>5824</td>
+      <td class="win">+0.2345</td>
+      <td class="win">+4.69%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>17</td>
+    </tr>
+<tr class="loss">
+      <td>190</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 20:49:00</td>
+      <td>0.0085630</td>
+      <td>2026/5/16 21:05:00</td>
+      <td>0.0085943</td>
+      <td>5839</td>
+      <td class="loss">-0.2226</td>
+      <td class="loss">-4.45%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>16</td>
+    </tr>
+<tr class="loss">
+      <td>191</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 21:15:00</td>
+      <td>0.0085820</td>
+      <td>2026/5/16 21:19:00</td>
+      <td>0.0086149</td>
+      <td>5826</td>
+      <td class="loss">-0.2316</td>
+      <td class="loss">-4.63%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>192</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 21:35:00</td>
+      <td>0.0085890</td>
+      <td>2026/5/16 22:46:00</td>
+      <td>0.0086181</td>
+      <td>5821</td>
+      <td class="loss">-0.2094</td>
+      <td class="loss">-4.19%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>71</td>
+    </tr>
+<tr class="loss">
+      <td>193</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 22:52:00</td>
+      <td>0.0085690</td>
+      <td>2026/5/16 23:02:00</td>
+      <td>0.0085936</td>
+      <td>5834</td>
+      <td class="loss">-0.1838</td>
+      <td class="loss">-3.68%</td>
+      <td>止损</td>
+      <td>70</td>
+      <td>10</td>
+    </tr>
+<tr class="loss">
+      <td>194</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 23:11:00</td>
+      <td>0.0085680</td>
+      <td>2026/5/16 23:13:00</td>
+      <td>0.0085936</td>
+      <td>5835</td>
+      <td class="loss">-0.1892</td>
+      <td class="loss">-3.78%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>195</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 23:22:00</td>
+      <td>0.0085610</td>
+      <td>2026/5/16 23:26:00</td>
+      <td>0.0085906</td>
+      <td>5840</td>
+      <td class="loss">-0.2129</td>
+      <td class="loss">-4.26%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>196</td>
+      <td class="short">做空</td>
+      <td>2026/5/16 23:52:00</td>
+      <td>0.0086520</td>
+      <td>2026/5/17 00:17:00</td>
+      <td>0.0086885</td>
+      <td>5779</td>
+      <td class="loss">-0.2511</td>
+      <td class="loss">-5.02%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>25</td>
+    </tr>
+<tr class="loss">
+      <td>197</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 00:29:00</td>
+      <td>0.0086630</td>
+      <td>2026/5/17 00:54:00</td>
+      <td>0.0087019</td>
+      <td>5771</td>
+      <td class="loss">-0.2643</td>
+      <td class="loss">-5.29%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>25</td>
+    </tr>
+<tr class="loss">
+      <td>198</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 01:25:00</td>
+      <td>0.0087010</td>
+      <td>2026/5/17 02:05:00</td>
+      <td>0.0086694</td>
+      <td>5746</td>
+      <td class="loss">-0.2213</td>
+      <td class="loss">-4.43%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>40</td>
+    </tr>
+<tr class="loss">
+      <td>199</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 02:16:00</td>
+      <td>0.0086860</td>
+      <td>2026/5/17 02:22:00</td>
+      <td>0.0086551</td>
+      <td>5756</td>
+      <td class="loss">-0.2178</td>
+      <td class="loss">-4.36%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>200</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 02:28:00</td>
+      <td>0.0086950</td>
+      <td>2026/5/17 03:06:00</td>
+      <td>0.0086586</td>
+      <td>5750</td>
+      <td class="loss">-0.2493</td>
+      <td class="loss">-4.99%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>38</td>
+    </tr>
+<tr class="win">
+      <td>201</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 03:33:00</td>
+      <td>0.0086620</td>
+      <td>2026/5/17 04:04:00</td>
+      <td>0.0086967</td>
+      <td>5772</td>
+      <td class="win">+0.1601</td>
+      <td class="win">+3.20%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>31</td>
+    </tr>
+<tr class="loss">
+      <td>202</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 04:36:00</td>
+      <td>0.0087250</td>
+      <td>2026/5/17 04:41:00</td>
+      <td>0.0087040</td>
+      <td>5730</td>
+      <td class="loss">-0.1601</td>
+      <td class="loss">-3.20%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>5</td>
+    </tr>
+<tr class="win">
+      <td>203</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 04:50:00</td>
+      <td>0.0087270</td>
+      <td>2026/5/17 05:20:00</td>
+      <td>0.0087582</td>
+      <td>5729</td>
+      <td class="win">+0.1387</td>
+      <td class="win">+2.77%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>30</td>
+    </tr>
+<tr class="loss">
+      <td>204</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 05:28:00</td>
+      <td>0.0087470</td>
+      <td>2026/5/17 05:48:00</td>
+      <td>0.0087192</td>
+      <td>5716</td>
+      <td class="loss">-0.1987</td>
+      <td class="loss">-3.97%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>20</td>
+    </tr>
+<tr class="loss">
+      <td>205</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 06:14:00</td>
+      <td>0.0086650</td>
+      <td>2026/5/17 06:26:00</td>
+      <td>0.0086386</td>
+      <td>5770</td>
+      <td class="loss">-0.1922</td>
+      <td class="loss">-3.84%</td>
+      <td>止损</td>
+      <td>65</td>
+      <td>12</td>
+    </tr>
+<tr class="win">
+      <td>206</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 06:31:00</td>
+      <td>0.0086660</td>
+      <td>2026/5/17 07:36:00</td>
+      <td>0.0087050</td>
+      <td>5769</td>
+      <td class="win">+0.1852</td>
+      <td class="win">+3.70%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>65</td>
+    </tr>
+<tr class="win">
+      <td>207</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 08:39:00</td>
+      <td>0.0086580</td>
+      <td>2026/5/17 08:43:00</td>
+      <td>0.0086174</td>
+      <td>5775</td>
+      <td class="win">+0.1943</td>
+      <td class="win">+3.89%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="win">
+      <td>208</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 08:59:00</td>
+      <td>0.0086570</td>
+      <td>2026/5/17 09:02:00</td>
+      <td>0.0086034</td>
+      <td>5775</td>
+      <td class="win">+0.2696</td>
+      <td class="win">+5.39%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>3</td>
+    </tr>
+<tr class="win">
+      <td>209</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 09:18:00</td>
+      <td>0.0085920</td>
+      <td>2026/5/17 09:41:00</td>
+      <td>0.0085269</td>
+      <td>5819</td>
+      <td class="win">+0.3388</td>
+      <td class="win">+6.78%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>23</td>
+    </tr>
+<tr class="loss">
+      <td>210</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 10:32:00</td>
+      <td>0.0086150</td>
+      <td>2026/5/17 11:00:00</td>
+      <td>0.0086540</td>
+      <td>5803</td>
+      <td class="loss">-0.2665</td>
+      <td class="loss">-5.33%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>28</td>
+    </tr>
+<tr class="win">
+      <td>211</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 11:20:00</td>
+      <td>0.0087250</td>
+      <td>2026/5/17 11:24:00</td>
+      <td>0.0087759</td>
+      <td>5730</td>
+      <td class="win">+0.2518</td>
+      <td class="win">+5.04%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>4</td>
+    </tr>
+<tr class="loss">
+      <td>212</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 11:47:00</td>
+      <td>0.0088910</td>
+      <td>2026/5/17 11:53:00</td>
+      <td>0.0088440</td>
+      <td>5623</td>
+      <td class="loss">-0.3044</td>
+      <td class="loss">-6.09%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>6</td>
+    </tr>
+<tr class="loss">
+      <td>213</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 12:12:00</td>
+      <td>0.0089540</td>
+      <td>2026/5/17 12:29:00</td>
+      <td>0.0088975</td>
+      <td>5584</td>
+      <td class="loss">-0.3555</td>
+      <td class="loss">-7.11%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>17</td>
+    </tr>
+<tr class="loss">
+      <td>214</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 12:38:00</td>
+      <td>0.0089230</td>
+      <td>2026/5/17 12:48:00</td>
+      <td>0.0088787</td>
+      <td>5603</td>
+      <td class="loss">-0.2881</td>
+      <td class="loss">-5.76%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>10</td>
+    </tr>
+<tr class="win">
+      <td>215</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 13:15:00</td>
+      <td>0.0088850</td>
+      <td>2026/5/17 13:35:00</td>
+      <td>0.0089468</td>
+      <td>5627</td>
+      <td class="win">+0.3074</td>
+      <td class="win">+6.15%</td>
+      <td>止盈</td>
+      <td>65</td>
+      <td>20</td>
+    </tr>
+<tr class="loss">
+      <td>216</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 14:14:00</td>
+      <td>0.0091150</td>
+      <td>2026/5/17 14:16:00</td>
+      <td>0.0090421</td>
+      <td>5485</td>
+      <td class="loss">-0.4396</td>
+      <td class="loss">-8.79%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+<tr class="win">
+      <td>217</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 14:46:00</td>
+      <td>0.0090800</td>
+      <td>2026/5/17 15:09:00</td>
+      <td>0.0091703</td>
+      <td>5506</td>
+      <td class="win">+0.4571</td>
+      <td class="win">+9.14%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>23</td>
+    </tr>
+<tr class="win">
+      <td>218</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 15:56:00</td>
+      <td>0.0091300</td>
+      <td>2026/5/17 15:58:00</td>
+      <td>0.0091779</td>
+      <td>5476</td>
+      <td class="win">+0.2222</td>
+      <td class="win">+4.44%</td>
+      <td>止盈</td>
+      <td>60</td>
+      <td>2</td>
+    </tr>
+<tr class="loss">
+      <td>219</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 16:14:00</td>
+      <td>0.0091620</td>
+      <td>2026/5/17 16:37:00</td>
+      <td>0.0091275</td>
+      <td>5457</td>
+      <td class="loss">-0.2282</td>
+      <td class="loss">-4.56%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>23</td>
+    </tr>
+<tr class="loss">
+      <td>220</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 17:19:00</td>
+      <td>0.0090630</td>
+      <td>2026/5/17 17:40:00</td>
+      <td>0.0090235</td>
+      <td>5516</td>
+      <td class="loss">-0.2580</td>
+      <td class="loss">-5.16%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>21</td>
+    </tr>
+<tr class="loss">
+      <td>221</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 17:49:00</td>
+      <td>0.0090800</td>
+      <td>2026/5/17 18:11:00</td>
+      <td>0.0090312</td>
+      <td>5506</td>
+      <td class="loss">-0.3084</td>
+      <td class="loss">-6.17%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>22</td>
+    </tr>
+<tr class="loss">
+      <td>222</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 18:41:00</td>
+      <td>0.0090340</td>
+      <td>2026/5/17 18:42:00</td>
+      <td>0.0089904</td>
+      <td>5534</td>
+      <td class="loss">-0.2812</td>
+      <td class="loss">-5.62%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>1</td>
+    </tr>
+<tr class="loss">
+      <td>223</td>
+      <td class="long">做多</td>
+      <td>2026/5/17 19:00:00</td>
+      <td>0.0090010</td>
+      <td>2026/5/17 19:16:00</td>
+      <td>0.0089572</td>
+      <td>5554</td>
+      <td class="loss">-0.2829</td>
+      <td class="loss">-5.66%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>16</td>
+    </tr>
+<tr class="win">
+      <td>224</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 19:38:00</td>
+      <td>0.0088890</td>
+      <td>2026/5/17 19:49:00</td>
+      <td>0.0088175</td>
+      <td>5624</td>
+      <td class="win">+0.3621</td>
+      <td class="win">+7.24%</td>
+      <td>止盈</td>
+      <td>55</td>
+      <td>11</td>
+    </tr>
+<tr class="loss">
+      <td>225</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 20:14:00</td>
+      <td>0.0088580</td>
+      <td>2026/5/17 20:30:00</td>
+      <td>0.0088936</td>
+      <td>5644</td>
+      <td class="loss">-0.2408</td>
+      <td class="loss">-4.82%</td>
+      <td>止损</td>
+      <td>55</td>
+      <td>16</td>
+    </tr>
+<tr class="loss">
+      <td>226</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 20:50:00</td>
+      <td>0.0089100</td>
+      <td>2026/5/17 20:59:00</td>
+      <td>0.0089503</td>
+      <td>5611</td>
+      <td class="loss">-0.2663</td>
+      <td class="loss">-5.33%</td>
+      <td>止损</td>
+      <td>60</td>
+      <td>9</td>
+    </tr>
+<tr class="loss">
+      <td>227</td>
+      <td class="short">做空</td>
+      <td>2026/5/17 21:18:00</td>
+      <td>0.0089530</td>
+      <td>2026/5/17 21:28:00</td>
+      <td>0.0089750</td>
+      <td>5584</td>
+      <td class="loss">-0.1629</td>
+      <td class="loss">-3.26%</td>
+      <td>回测结束</td>
+      <td>60</td>
+      <td>10</td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 策略配置 -->
+    <h2>⚙️ 策略配置</h2>
+    <div class="config-section">
+      <p>交易对: <code>我踏马来了USDT</code> | 杠杆: <code>10x</code> | 保证金: <code>5 USDT</code></p>
+      <p>EMA: <code>快线5/慢线20</code> | RSI: <code>周期14, 超买70/超卖30</code></p>
+      <p>止损: <code>2×ATR (最大3%)</code> | 止盈: <code>3×ATR (最大5%)</code></p>
+      <p>最低信号分: <code>55</code> | 冷却: <code>5根K线</code> | 手续费: <code>0.040%单边</code></p>
+      <p>回测周期: <code>7天</code> | 初始资金: <code>35 USDT</code></p>
+    </div>
+  </div>
+
+  <script>
+    // 权益曲线
+    const equityCtx = document.getElementById('equityChart').getContext('2d');
+    new Chart(equityCtx, {
+      type: 'line',
+      data: {
+        labels: ["5/10 21:59","5/10 22:19","5/10 22:39","5/10 22:59","5/10 23:19","5/10 23:39","5/10 23:59","5/11 00:19","5/11 00:39","5/11 00:59","5/11 01:19","5/11 01:39","5/11 01:59","5/11 02:19","5/11 02:39","5/11 02:59","5/11 03:19","5/11 03:39","5/11 03:59","5/11 04:19","5/11 04:39","5/11 04:59","5/11 05:19","5/11 05:39","5/11 05:59","5/11 06:19","5/11 06:39","5/11 06:59","5/11 07:19","5/11 07:39","5/11 07:59","5/11 08:19","5/11 08:39","5/11 08:59","5/11 09:19","5/11 09:39","5/11 09:59","5/11 10:19","5/11 10:39","5/11 10:59","5/11 11:19","5/11 11:39","5/11 11:59","5/11 12:19","5/11 12:39","5/11 12:59","5/11 13:19","5/11 13:39","5/11 13:59","5/11 14:19","5/11 14:39","5/11 14:59","5/11 15:19","5/11 15:39","5/11 15:59","5/11 16:19","5/11 16:39","5/11 16:59","5/11 17:19","5/11 17:39","5/11 17:59","5/11 18:19","5/11 18:39","5/11 18:59","5/11 19:19","5/11 19:39","5/11 19:59","5/11 20:19","5/11 20:39","5/11 20:59","5/11 21:19","5/11 21:39","5/11 21:59","5/11 22:19","5/11 22:39","5/11 22:59","5/11 23:19","5/11 23:39","5/11 23:59","5/12 00:19","5/12 00:39","5/12 00:59","5/12 01:19","5/12 01:39","5/12 01:59","5/12 02:19","5/12 02:39","5/12 02:59","5/12 03:19","5/12 03:39","5/12 03:59","5/12 04:19","5/12 04:39","5/12 04:59","5/12 05:19","5/12 05:39","5/12 05:59","5/12 06:19","5/12 06:39","5/12 06:59","5/12 07:19","5/12 07:39","5/12 07:59","5/12 08:19","5/12 08:39","5/12 08:59","5/12 09:19","5/12 09:39","5/12 09:59","5/12 10:19","5/12 10:39","5/12 10:59","5/12 11:19","5/12 11:39","5/12 11:59","5/12 12:19","5/12 12:39","5/12 12:59","5/12 13:19","5/12 13:39","5/12 13:59","5/12 14:19","5/12 14:39","5/12 14:59","5/12 15:19","5/12 15:39","5/12 15:59","5/12 16:19","5/12 16:39","5/12 16:59","5/12 17:19","5/12 17:39","5/12 17:59","5/12 18:19","5/12 18:39","5/12 18:59","5/12 19:19","5/12 19:39","5/12 19:59","5/12 20:19","5/12 20:39","5/12 20:59","5/12 21:19","5/12 21:39","5/12 21:59","5/12 22:19","5/12 22:39","5/12 22:59","5/12 23:19","5/12 23:39","5/12 23:59","5/13 00:19","5/13 00:39","5/13 00:59","5/13 01:19","5/13 01:39","5/13 01:59","5/13 02:19","5/13 02:39","5/13 02:59","5/13 03:19","5/13 03:39","5/13 03:59","5/13 04:19","5/13 04:39","5/13 04:59","5/13 05:19","5/13 05:39","5/13 05:59","5/13 06:19","5/13 06:39","5/13 06:59","5/13 07:19","5/13 07:39","5/13 07:59","5/13 08:19","5/13 08:39","5/13 08:59","5/13 09:19","5/13 09:39","5/13 09:59","5/13 10:19","5/13 10:39","5/13 10:59","5/13 11:19","5/13 11:39","5/13 11:59","5/13 12:19","5/13 12:39","5/13 12:59","5/13 13:19","5/13 13:39","5/13 13:59","5/13 14:19","5/13 14:39","5/13 14:59","5/13 15:19","5/13 15:39","5/13 15:59","5/13 16:19","5/13 16:39","5/13 16:59","5/13 17:19","5/13 17:39","5/13 17:59","5/13 18:19","5/13 18:39","5/13 18:59","5/13 19:19","5/13 19:39","5/13 19:59","5/13 20:19","5/13 20:39","5/13 20:59","5/13 21:19","5/13 21:39","5/13 21:59","5/13 22:19","5/13 22:39","5/13 22:59","5/13 23:19","5/13 23:39","5/13 23:59","5/14 00:19","5/14 00:39","5/14 00:59","5/14 01:19","5/14 01:39","5/14 01:59","5/14 02:19","5/14 02:39","5/14 02:59","5/14 03:19","5/14 03:39","5/14 03:59","5/14 04:19","5/14 04:39","5/14 04:59","5/14 05:19","5/14 05:39","5/14 05:59","5/14 06:19","5/14 06:39","5/14 06:59","5/14 07:19","5/14 07:39","5/14 07:59","5/14 08:19","5/14 08:39","5/14 08:59","5/14 09:19","5/14 09:39","5/14 09:59","5/14 10:19","5/14 10:39","5/14 10:59","5/14 11:19","5/14 11:39","5/14 11:59","5/14 12:19","5/14 12:39","5/14 12:59","5/14 13:19","5/14 13:39","5/14 13:59","5/14 14:19","5/14 14:39","5/14 14:59","5/14 15:19","5/14 15:39","5/14 15:59","5/14 16:19","5/14 16:39","5/14 16:59","5/14 17:19","5/14 17:39","5/14 17:59","5/14 18:19","5/14 18:39","5/14 18:59","5/14 19:19","5/14 19:39","5/14 19:59","5/14 20:19","5/14 20:39","5/14 20:59","5/14 21:19","5/14 21:39","5/14 21:59","5/14 22:19","5/14 22:39","5/14 22:59","5/14 23:19","5/14 23:39","5/14 23:59","5/15 00:19","5/15 00:39","5/15 00:59","5/15 01:19","5/15 01:39","5/15 01:59","5/15 02:19","5/15 02:39","5/15 02:59","5/15 03:19","5/15 03:39","5/15 03:59","5/15 04:19","5/15 04:39","5/15 04:59","5/15 05:19","5/15 05:39","5/15 05:59","5/15 06:19","5/15 06:39","5/15 06:59","5/15 07:19","5/15 07:39","5/15 07:59","5/15 08:19","5/15 08:39","5/15 08:59","5/15 09:19","5/15 09:39","5/15 09:59","5/15 10:19","5/15 10:39","5/15 10:59","5/15 11:19","5/15 11:39","5/15 11:59","5/15 12:19","5/15 12:39","5/15 12:59","5/15 13:19","5/15 13:39","5/15 13:59","5/15 14:19","5/15 14:39","5/15 14:59","5/15 15:19","5/15 15:39","5/15 15:59","5/15 16:19","5/15 16:39","5/15 16:59","5/15 17:19","5/15 17:39","5/15 17:59","5/15 18:19","5/15 18:39","5/15 18:59","5/15 19:19","5/15 19:39","5/15 19:59","5/15 20:19","5/15 20:39","5/15 20:59","5/15 21:19","5/15 21:39","5/15 21:59","5/15 22:19","5/15 22:39","5/15 22:59","5/15 23:19","5/15 23:39","5/15 23:59","5/16 00:19","5/16 00:39","5/16 00:59","5/16 01:19","5/16 01:39","5/16 01:59","5/16 02:19","5/16 02:39","5/16 02:59","5/16 03:19","5/16 03:39","5/16 03:59","5/16 04:19","5/16 04:39","5/16 04:59","5/16 05:19","5/16 05:39","5/16 05:59","5/16 06:19","5/16 06:39","5/16 06:59","5/16 07:19","5/16 07:39","5/16 07:59","5/16 08:19","5/16 08:39","5/16 08:59","5/16 09:19","5/16 09:39","5/16 09:59","5/16 10:19","5/16 10:39","5/16 10:59","5/16 11:19","5/16 11:39","5/16 11:59","5/16 12:19","5/16 12:39","5/16 12:59","5/16 13:19","5/16 13:39","5/16 13:59","5/16 14:19","5/16 14:39","5/16 14:59","5/16 15:19","5/16 15:39","5/16 15:59","5/16 16:19","5/16 16:39","5/16 16:59","5/16 17:19","5/16 17:39","5/16 17:59","5/16 18:19","5/16 18:39","5/16 18:59","5/16 19:19","5/16 19:39","5/16 19:59","5/16 20:19","5/16 20:39","5/16 20:59","5/16 21:19","5/16 21:39","5/16 21:59","5/16 22:19","5/16 22:39","5/16 22:59","5/16 23:19","5/16 23:39","5/16 23:59","5/17 00:19","5/17 00:39","5/17 00:59","5/17 01:19","5/17 01:39","5/17 01:59","5/17 02:19","5/17 02:39","5/17 02:59","5/17 03:19","5/17 03:39","5/17 03:59","5/17 04:19","5/17 04:39","5/17 04:59","5/17 05:19","5/17 05:39","5/17 05:59","5/17 06:19","5/17 06:39","5/17 06:59","5/17 07:19","5/17 07:39","5/17 07:59","5/17 08:19","5/17 08:39","5/17 08:59","5/17 09:19","5/17 09:39","5/17 09:59","5/17 10:19","5/17 10:39","5/17 10:59","5/17 11:19","5/17 11:39","5/17 11:59","5/17 12:19","5/17 12:39","5/17 12:59","5/17 13:19","5/17 13:39","5/17 13:59","5/17 14:19","5/17 14:39","5/17 14:59","5/17 15:19","5/17 15:39","5/17 15:59","5/17 16:19","5/17 16:39","5/17 16:59","5/17 17:19","5/17 17:39","5/17 17:59","5/17 18:19","5/17 18:39","5/17 18:59","5/17 19:19","5/17 19:39","5/17 19:59","5/17 20:19","5/17 20:39","5/17 20:59","5/17 21:19"],
+        datasets: [{
+          label: '账户权益 (USDT)',
+          data: [35,34.9731,35.7894,35.7894,35.7894,37.2927,37.2381,37.1709,36.0289,35.3003,34.455,34.455,34.455,34.455,35.1354,35.1354,35.1013,35.5061,35.6896,36.1218,35.8169,35.3948,35.6194,36.2744,36.2744,35.7524,36.9101,37.1412,37.1412,37.1412,36.7792,36.7792,37.4138,37.4138,37.4138,36.9588,36.9588,37.4311,36.5867,37.0229,37.5595,37.4718,36.9094,37.4935,37.4935,37.0735,37.0735,37.0271,36.8038,36.8686,36.3956,36.6364,36.6364,36.6364,36.994,36.9285,37.3901,37.3901,37.3901,36.8891,36.8657,36.8938,37.1692,36.9182,36.9182,36.7649,36.8764,36.313,36.4333,36.6756,36.7129,36.9686,37.2909,37.239,37.4404,37.488,37.4737,37.2977,37.0116,37.0116,37.1058,37.2335,36.9855,36.7397,36.8151,36.5545,36.4743,36.9756,37.0685,37.0685,37.0685,36.8559,37.0609,37.2615,37.2184,37.1705,37.1848,36.986,36.8283,36.9092,37.0006,37.0006,37.0006,36.8077,36.8077,36.8077,36.8077,36.5322,36.5322,36.5322,36.5322,36.4687,36.4883,36.4736,36.6299,36.0489,36.0489,35.9809,36.1168,36.1556,36.0828,36.112,36.2276,36.2276,36.2276,36.2713,36.4414,36.4656,36.2033,36.2761,36.545,36.545,36.5401,36.4961,36.7914,37.0576,37.0872,37.2757,37.0445,37.1382,37.0127,37.0127,37.0127,36.7478,36.7967,36.3028,36.532,36.4425,36.0906,35.9871,35.9871,35.9871,35.9871,35.9871,36.2068,36.2723,36.2723,36.4842,36.4553,36.1326,36.1711,36.253,36.359,36.4649,36.1182,35.9576,36.0398,36.1124,36.1358,35.8835,35.6381,35.4419,35.257,35.3056,35.4327,35.2126,35.2126,34.9655,34.8695,35.388,35.2122,35.2122,35.3073,35.4878,35.2835,35.4968,35.4968,35.5726,35.2758,35.2758,35.0623,35.0623,35.0623,35.0623,35.3043,35.0895,35.2584,34.9652,35.0609,34.8673,34.8673,35.3301,35.3301,35.9941,35.9941,35.4945,35.4945,35.7858,35.5173,35.5173,35.5173,35.91,35.91,35.91,35.91,36.3285,35.8528,35.8528,35.8528,35.8087,35.8864,35.8864,36.6768,36.5224,36.5224,36.6833,36.5043,36.2023,35.9738,36.3373,36.2542,36.0725,35.8657,35.8657,35.8657,36.0711,36.151,36.057,35.9167,35.9167,35.9167,35.8956,35.716,35.5937,35.4516,35.3559,35.3559,35.1518,35.1518,34.8871,34.7112,34.6854,34.4216,34.267,34.1739,34.0858,33.7591,33.3496,33.3496,33.3496,33.2186,33.4282,33.4439,33.0691,32.7327,32.7379,33.0944,33.0944,33.0944,32.63,32.7005,32.3472,32.6818,32.6818,32.6818,32.4162,32.3782,32.1431,32.0351,32.2079,32.0945,32.5776,32.5776,32.5776,32.468,32.864,32.864,32.8477,32.5468,32.2752,32.2752,32.2752,32.1316,32.3315,32.5417,32.4904,32.2341,31.6357,31.3146,30.9885,30.9885,30.7387,30.7849,30.5196,30.2928,30.1097,30.1097,30.0737,30.0737,29.888,29.888,30.0592,30.0592,30.0592,30.0795,29.8256,29.8256,29.8256,29.8972,30.0516,30.0516,30.0109,29.7892,29.7026,29.4424,29.1793,28.8894,28.8894,28.9355,29.0379,28.7973,28.9048,29.0225,29.1502,29.1502,29.4482,29.9416,29.9416,29.9416,29.9416,29.9416,29.9416,29.9416,30.0875,30.0771,30.124,29.673,29.6148,29.7464,29.7464,29.3432,29.2358,28.9174,29.0618,29.1882,29.1882,28.86,29.2752,29.4704,29.7433,29.7433,29.7433,29.4703,30.4347,30.4347,30.0274,30.4148,30.1468,30.1468,30.1468,30.2084,29.8804,29.7058,29.756,29.5069,29.3048,29.366,29.117,29.178,29.3334,29.2386,29.0707,28.983,28.7661,28.6338,28.7561,28.7339,28.4673,28.4673,28.612,28.753,28.5369,28.5976,28.4463,28.3361,28.1861,28.1695,28.1364,28.0425,28.2142,28.3405,28.4531,28.6493,28.6493,28.6493,28.8423,28.9698,28.9698,28.9698,28.9698,28.9698,29.3458,29.737,29.737,29.5722,29.3778,29.4457,29.0682,29.1577,29.1577,29.2954,29.5,29.4708,29.9952,29.9952,29.9776,29.7391,29.8381,29.9736,29.8977,29.5471,29.4845,29.4961,29.6358,29.6824,29.3042,28.937,28.7241,28.8339,28.473,28.4845,28.2087,28.2087,28.1857,28.065,27.8838,27.7754,27.7294,27.5203,27.5953,27.5722,27.6804,27.6403,27.4859,27.6062,27.7104,27.4602,27.3275,27.1988,27.3141,27.3891,27.4531,27.4531,27.4531,27.4531,27.6474,27.9403,28.0857,28.2558,28.2558,28.192,28.0933,27.9893,28.2411,27.9367,27.7357,27.4972,27.2932,27.4958,27.6006,27.6006,27.161,27.161,27.2656,27.6181,27.6181,27.8403,27.7366,27.612,27.612,27.612,27.612,27.3816,27.0456,27.0456,26.7644,26.4815,26.4703,26.8436,26.7815,26.6028,26.3952,26.3868],
+          borderColor: '#58a6ff',
+          backgroundColor: 'rgba(88, 166, 255, 0.1)',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: true,
+          tension: 0.1,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#c9d1d9' } } },
+        scales: {
+          x: { ticks: { color: '#8b949e', maxTicksLimit: 10 }, grid: { color: '#21262d' } },
+          y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+        },
+      }
+    });
+
+    // 回撤曲线
+    const ddCtx = document.getElementById('drawdownChart').getContext('2d');
+    new Chart(ddCtx, {
+      type: 'line',
+      data: {
+        labels: ["5/10 21:59","5/10 22:19","5/10 22:39","5/10 22:59","5/10 23:19","5/10 23:39","5/10 23:59","5/11 00:19","5/11 00:39","5/11 00:59","5/11 01:19","5/11 01:39","5/11 01:59","5/11 02:19","5/11 02:39","5/11 02:59","5/11 03:19","5/11 03:39","5/11 03:59","5/11 04:19","5/11 04:39","5/11 04:59","5/11 05:19","5/11 05:39","5/11 05:59","5/11 06:19","5/11 06:39","5/11 06:59","5/11 07:19","5/11 07:39","5/11 07:59","5/11 08:19","5/11 08:39","5/11 08:59","5/11 09:19","5/11 09:39","5/11 09:59","5/11 10:19","5/11 10:39","5/11 10:59","5/11 11:19","5/11 11:39","5/11 11:59","5/11 12:19","5/11 12:39","5/11 12:59","5/11 13:19","5/11 13:39","5/11 13:59","5/11 14:19","5/11 14:39","5/11 14:59","5/11 15:19","5/11 15:39","5/11 15:59","5/11 16:19","5/11 16:39","5/11 16:59","5/11 17:19","5/11 17:39","5/11 17:59","5/11 18:19","5/11 18:39","5/11 18:59","5/11 19:19","5/11 19:39","5/11 19:59","5/11 20:19","5/11 20:39","5/11 20:59","5/11 21:19","5/11 21:39","5/11 21:59","5/11 22:19","5/11 22:39","5/11 22:59","5/11 23:19","5/11 23:39","5/11 23:59","5/12 00:19","5/12 00:39","5/12 00:59","5/12 01:19","5/12 01:39","5/12 01:59","5/12 02:19","5/12 02:39","5/12 02:59","5/12 03:19","5/12 03:39","5/12 03:59","5/12 04:19","5/12 04:39","5/12 04:59","5/12 05:19","5/12 05:39","5/12 05:59","5/12 06:19","5/12 06:39","5/12 06:59","5/12 07:19","5/12 07:39","5/12 07:59","5/12 08:19","5/12 08:39","5/12 08:59","5/12 09:19","5/12 09:39","5/12 09:59","5/12 10:19","5/12 10:39","5/12 10:59","5/12 11:19","5/12 11:39","5/12 11:59","5/12 12:19","5/12 12:39","5/12 12:59","5/12 13:19","5/12 13:39","5/12 13:59","5/12 14:19","5/12 14:39","5/12 14:59","5/12 15:19","5/12 15:39","5/12 15:59","5/12 16:19","5/12 16:39","5/12 16:59","5/12 17:19","5/12 17:39","5/12 17:59","5/12 18:19","5/12 18:39","5/12 18:59","5/12 19:19","5/12 19:39","5/12 19:59","5/12 20:19","5/12 20:39","5/12 20:59","5/12 21:19","5/12 21:39","5/12 21:59","5/12 22:19","5/12 22:39","5/12 22:59","5/12 23:19","5/12 23:39","5/12 23:59","5/13 00:19","5/13 00:39","5/13 00:59","5/13 01:19","5/13 01:39","5/13 01:59","5/13 02:19","5/13 02:39","5/13 02:59","5/13 03:19","5/13 03:39","5/13 03:59","5/13 04:19","5/13 04:39","5/13 04:59","5/13 05:19","5/13 05:39","5/13 05:59","5/13 06:19","5/13 06:39","5/13 06:59","5/13 07:19","5/13 07:39","5/13 07:59","5/13 08:19","5/13 08:39","5/13 08:59","5/13 09:19","5/13 09:39","5/13 09:59","5/13 10:19","5/13 10:39","5/13 10:59","5/13 11:19","5/13 11:39","5/13 11:59","5/13 12:19","5/13 12:39","5/13 12:59","5/13 13:19","5/13 13:39","5/13 13:59","5/13 14:19","5/13 14:39","5/13 14:59","5/13 15:19","5/13 15:39","5/13 15:59","5/13 16:19","5/13 16:39","5/13 16:59","5/13 17:19","5/13 17:39","5/13 17:59","5/13 18:19","5/13 18:39","5/13 18:59","5/13 19:19","5/13 19:39","5/13 19:59","5/13 20:19","5/13 20:39","5/13 20:59","5/13 21:19","5/13 21:39","5/13 21:59","5/13 22:19","5/13 22:39","5/13 22:59","5/13 23:19","5/13 23:39","5/13 23:59","5/14 00:19","5/14 00:39","5/14 00:59","5/14 01:19","5/14 01:39","5/14 01:59","5/14 02:19","5/14 02:39","5/14 02:59","5/14 03:19","5/14 03:39","5/14 03:59","5/14 04:19","5/14 04:39","5/14 04:59","5/14 05:19","5/14 05:39","5/14 05:59","5/14 06:19","5/14 06:39","5/14 06:59","5/14 07:19","5/14 07:39","5/14 07:59","5/14 08:19","5/14 08:39","5/14 08:59","5/14 09:19","5/14 09:39","5/14 09:59","5/14 10:19","5/14 10:39","5/14 10:59","5/14 11:19","5/14 11:39","5/14 11:59","5/14 12:19","5/14 12:39","5/14 12:59","5/14 13:19","5/14 13:39","5/14 13:59","5/14 14:19","5/14 14:39","5/14 14:59","5/14 15:19","5/14 15:39","5/14 15:59","5/14 16:19","5/14 16:39","5/14 16:59","5/14 17:19","5/14 17:39","5/14 17:59","5/14 18:19","5/14 18:39","5/14 18:59","5/14 19:19","5/14 19:39","5/14 19:59","5/14 20:19","5/14 20:39","5/14 20:59","5/14 21:19","5/14 21:39","5/14 21:59","5/14 22:19","5/14 22:39","5/14 22:59","5/14 23:19","5/14 23:39","5/14 23:59","5/15 00:19","5/15 00:39","5/15 00:59","5/15 01:19","5/15 01:39","5/15 01:59","5/15 02:19","5/15 02:39","5/15 02:59","5/15 03:19","5/15 03:39","5/15 03:59","5/15 04:19","5/15 04:39","5/15 04:59","5/15 05:19","5/15 05:39","5/15 05:59","5/15 06:19","5/15 06:39","5/15 06:59","5/15 07:19","5/15 07:39","5/15 07:59","5/15 08:19","5/15 08:39","5/15 08:59","5/15 09:19","5/15 09:39","5/15 09:59","5/15 10:19","5/15 10:39","5/15 10:59","5/15 11:19","5/15 11:39","5/15 11:59","5/15 12:19","5/15 12:39","5/15 12:59","5/15 13:19","5/15 13:39","5/15 13:59","5/15 14:19","5/15 14:39","5/15 14:59","5/15 15:19","5/15 15:39","5/15 15:59","5/15 16:19","5/15 16:39","5/15 16:59","5/15 17:19","5/15 17:39","5/15 17:59","5/15 18:19","5/15 18:39","5/15 18:59","5/15 19:19","5/15 19:39","5/15 19:59","5/15 20:19","5/15 20:39","5/15 20:59","5/15 21:19","5/15 21:39","5/15 21:59","5/15 22:19","5/15 22:39","5/15 22:59","5/15 23:19","5/15 23:39","5/15 23:59","5/16 00:19","5/16 00:39","5/16 00:59","5/16 01:19","5/16 01:39","5/16 01:59","5/16 02:19","5/16 02:39","5/16 02:59","5/16 03:19","5/16 03:39","5/16 03:59","5/16 04:19","5/16 04:39","5/16 04:59","5/16 05:19","5/16 05:39","5/16 05:59","5/16 06:19","5/16 06:39","5/16 06:59","5/16 07:19","5/16 07:39","5/16 07:59","5/16 08:19","5/16 08:39","5/16 08:59","5/16 09:19","5/16 09:39","5/16 09:59","5/16 10:19","5/16 10:39","5/16 10:59","5/16 11:19","5/16 11:39","5/16 11:59","5/16 12:19","5/16 12:39","5/16 12:59","5/16 13:19","5/16 13:39","5/16 13:59","5/16 14:19","5/16 14:39","5/16 14:59","5/16 15:19","5/16 15:39","5/16 15:59","5/16 16:19","5/16 16:39","5/16 16:59","5/16 17:19","5/16 17:39","5/16 17:59","5/16 18:19","5/16 18:39","5/16 18:59","5/16 19:19","5/16 19:39","5/16 19:59","5/16 20:19","5/16 20:39","5/16 20:59","5/16 21:19","5/16 21:39","5/16 21:59","5/16 22:19","5/16 22:39","5/16 22:59","5/16 23:19","5/16 23:39","5/16 23:59","5/17 00:19","5/17 00:39","5/17 00:59","5/17 01:19","5/17 01:39","5/17 01:59","5/17 02:19","5/17 02:39","5/17 02:59","5/17 03:19","5/17 03:39","5/17 03:59","5/17 04:19","5/17 04:39","5/17 04:59","5/17 05:19","5/17 05:39","5/17 05:59","5/17 06:19","5/17 06:39","5/17 06:59","5/17 07:19","5/17 07:39","5/17 07:59","5/17 08:19","5/17 08:39","5/17 08:59","5/17 09:19","5/17 09:39","5/17 09:59","5/17 10:19","5/17 10:39","5/17 10:59","5/17 11:19","5/17 11:39","5/17 11:59","5/17 12:19","5/17 12:39","5/17 12:59","5/17 13:19","5/17 13:39","5/17 13:59","5/17 14:19","5/17 14:39","5/17 14:59","5/17 15:19","5/17 15:39","5/17 15:59","5/17 16:19","5/17 16:39","5/17 16:59","5/17 17:19","5/17 17:39","5/17 17:59","5/17 18:19","5/17 18:39","5/17 18:59","5/17 19:19","5/17 19:39","5/17 19:59","5/17 20:19","5/17 20:39","5/17 20:59","5/17 21:19"],
+        datasets: [{
+          label: '回撤 (%)',
+          data: [0,0.63,0,0,0,0,1.04,1.22,4.25,6.19,8.43,8.43,8.43,8.43,6.63,6.63,6.72,5.64,5.15,4.01,4.82,5.94,5.34,3.6,3.6,4.99,1.91,1.3,1.3,1.3,2.26,2.26,0.57,0.57,0.57,1.78,1.78,0.53,2.77,1.61,0.99,1.22,2.7,1.51,1.51,2.61,2.61,2.73,3.32,3.15,4.39,3.76,3.76,3.76,2.82,2.99,1.78,1.78,1.78,3.09,3.15,3.08,2.36,3.02,3.02,3.42,3.13,4.61,4.29,3.65,3.56,2.88,2.04,2.17,1.64,1.52,1.56,2.02,2.77,2.77,2.52,2.19,2.84,3.49,3.29,3.97,4.18,2.87,2.62,2.62,2.62,3.18,2.64,2.11,2.23,2.35,2.32,2.84,3.25,3.04,2.8,2.8,2.8,3.31,3.31,3.31,3.31,4.03,4.03,4.03,4.03,4.2,4.15,4.18,3.77,5.3,5.3,5.48,5.12,5.02,5.21,5.13,4.83,4.83,4.83,4.72,4.27,4.21,4.89,4.7,4,4,4.01,4.13,3.35,2.65,2.57,2.08,2.68,2.44,2.77,2.77,2.77,3.46,3.34,4.63,4.03,4.27,5.19,5.46,5.46,5.46,5.46,5.46,4.89,4.71,4.71,4.16,4.23,5.08,4.98,4.76,4.49,4.21,5.12,5.54,5.32,5.13,5.07,5.73,6.38,6.89,7.38,7.25,6.92,7.5,7.5,8.15,8.4,7.04,7.5,7.5,7.25,6.77,7.31,6.75,6.75,6.55,7.33,7.33,7.89,7.89,7.89,7.89,7.26,7.82,7.38,8.15,7.9,8.4,8.4,7.19,7.19,5.44,5.44,6.76,6.76,5.99,6.7,6.7,6.7,5.67,5.67,5.67,5.67,4.57,5.82,5.82,5.82,5.93,5.73,5.73,3.65,4.06,4.06,3.63,4.1,4.9,5.5,4.54,4.76,5.24,5.78,5.78,5.78,5.24,5.03,5.28,5.65,5.65,5.65,5.7,6.17,6.5,6.87,7.12,7.12,7.66,7.66,8.35,8.81,8.88,9.58,9.98,10.23,10.46,11.32,12.39,12.39,12.39,12.74,12.18,12.14,13.13,14.01,14,13.06,13.06,13.06,14.28,14.1,15.02,14.15,14.15,14.15,14.84,14.94,15.56,15.84,15.39,15.69,14.42,14.42,14.42,14.71,13.67,13.67,13.71,14.5,15.21,15.21,15.21,15.59,15.07,14.51,14.65,15.32,16.89,17.74,18.59,18.59,19.25,19.13,19.83,20.42,20.9,20.9,21,21,21.48,21.48,21.04,21.04,21.04,20.98,21.65,21.65,21.65,21.46,21.06,21.06,21.16,21.74,21.97,22.66,23.35,24.11,24.11,23.99,23.72,24.35,24.07,23.76,23.42,23.42,22.64,21.34,21.34,21.34,21.34,21.34,21.34,21.34,20.96,20.99,20.86,22.05,22.2,21.86,21.86,22.92,23.2,24.03,23.66,23.32,23.32,24.19,23.09,22.58,21.87,21.87,21.87,22.58,20.05,20.05,21.12,20.1,20.81,20.81,20.81,20.64,21.5,21.96,21.83,22.49,23.02,22.86,23.51,23.35,22.94,23.19,23.63,23.86,24.43,24.78,24.46,24.52,25.22,25.22,24.84,24.47,25.03,24.87,25.27,25.56,25.96,26,26.09,26.33,25.88,25.55,25.25,24.74,24.74,24.74,24.23,23.9,23.9,23.9,23.9,23.9,22.91,21.88,21.88,22.31,22.83,22.65,23.64,23.4,23.4,23.04,22.5,22.58,21.2,21.2,21.25,21.88,21.62,21.26,21.46,22.38,22.54,22.51,22.15,22.02,23.02,23.98,24.54,24.25,25.2,25.17,25.9,25.9,25.96,26.27,26.75,27.03,27.16,27.7,27.51,27.57,27.28,27.39,27.8,27.48,27.21,27.86,28.21,28.55,28.25,28.05,27.88,27.88,27.88,27.88,27.37,26.6,26.22,25.77,25.77,25.94,26.2,26.47,25.81,26.61,27.14,27.77,28.3,27.77,27.49,27.49,28.65,28.65,28.37,27.45,27.45,26.86,27.14,27.46,27.46,27.46,27.46,28.07,28.95,28.95,29.69,30.43,30.46,29.48,29.65,30.11,30.66,30.68],
+          borderColor: '#f85149',
+          backgroundColor: 'rgba(248, 81, 73, 0.1)',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: true,
+          tension: 0.1,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#c9d1d9' } } },
+        scales: {
+          x: { ticks: { color: '#8b949e', maxTicksLimit: 10 }, grid: { color: '#21262d' } },
+          y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' }, reverse: true },
+        },
+      }
+    });
+  </script>
+</body>
+</html>

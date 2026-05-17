@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WTF Strategy Dashboard</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0d1117;
+  --card-bg: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --blue: #58a6ff;
+  --purple: #bc8cff;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+  line-height: 1.5;
+  padding: 16px;
+  min-height: 100vh;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.header h1 { font-size: 20px; font-weight: 600; }
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.status-running { background: rgba(63,185,80,0.15); color: var(--green); }
+.status-paused { background: rgba(210,153,34,0.15); color: var(--yellow); }
+.status-stopped { background: rgba(248,81,73,0.15); color: var(--red); }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+.status-running .status-dot { background: var(--green); }
+.status-paused .status-dot { background: var(--yellow); animation: none; }
+.status-stopped .status-dot { background: var(--red); animation: none; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.card-label { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.card-value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.pnl-positive { color: var(--green); }
+.pnl-negative { color: var(--red); }
+
+.section { margin-bottom: 20px; }
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.position-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.position-none {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-dim);
+}
+.position-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.position-info .item-label { font-size: 11px; color: var(--text-dim); }
+.position-info .item-value { font-size: 16px; font-weight: 500; }
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-pause { background: var(--yellow); color: #000; }
+.btn-resume { background: var(--green); color: #000; }
+.btn-close { background: var(--red); color: #fff; }
+.btn-close:hover { background: #da3633; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.log-container {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  height: 300px;
+  overflow-y: auto;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.log-entry { padding: 2px 0; border-bottom: 1px solid rgba(48,54,61,0.5); }
+.log-time { color: var(--text-dim); margin-right: 8px; }
+.log-info { color: var(--blue); }
+.log-warn { color: var(--yellow); }
+.log-error { color: var(--red); }
+.log-trade { color: var(--green); font-weight: 500; }
+.log-signal { color: var(--purple); }
+
+.trades-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.trades-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--text-dim);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+}
+.trades-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(48,54,61,0.3);
+}
+.trades-table tr:hover td { background: rgba(88,166,255,0.05); }
+
+.connection-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 4px;
+  text-align: center;
+  font-size: 12px;
+  z-index: 100;
+  transition: all 0.3s;
+}
+.connection-bar.connected { background: var(--green); color: #000; transform: translateY(-100%); }
+.connection-bar.disconnected { background: var(--red); color: #fff; transform: translateY(0); }
+
+.fade-enter-active { transition: opacity 0.3s; }
+.fade-enter-from { opacity: 0; }
+
+@media (max-width: 768px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .controls { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Connection Bar -->
+  <div class="connection-bar" :class="connected ? 'connected' : 'disconnected'">
+    WebSocket 连接断开，正在重连...
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>WTF Strategy Dashboard</h1>
+    <div>
+      <span class="status-badge" :class="'status-' + state.status">
+        <span class="status-dot"></span>
+        <span>{{ statusLabel }}</span>
+      </span>
+      <span style="margin-left: 12px; font-size: 12px; color: var(--text-dim);">{{ state.uptime }}</span>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">累计盈亏</div>
+      <div class="card-value" :class="state.totalPnl >= 0 ? 'pnl-positive' : 'pnl-negative'">
+        {{ formatPnl(state.totalPnl) }} USDT
+      </div>
+      <div class="card-sub">{{ state.totalTrades }} 笔交易</div>
+    </div>
+    <div class="card">
+      <div class="card-label">胜率</div>
+      <div class="card-value">{{ state.totalTrades > 0 ? state.winRate.toFixed(1) + '%' : '-' }}</div>
+      <div class="card-sub">{{ state.winTrades }}W / {{ state.lossTrades }}L</div>
+    </div>
+    <div class="card">
+      <div class="card-label">当前价格</div>
+      <div class="card-value">{{ state.currentPrice > 0 ? state.currentPrice.toFixed(2) : '-' }}</div>
+      <div class="card-sub">{{ state.symbol }} {{ state.leverage }}x</div>
+    </div>
+    <div class="card">
+      <div class="card-label">可用余额</div>
+      <div class="card-value">{{ state.availableBalance > 0 ? state.availableBalance.toFixed(2) : '-' }}</div>
+      <div class="card-sub">USDT</div>
+    </div>
+    <div class="card">
+      <div class="card-label">检查次数</div>
+      <div class="card-value">{{ state.runCount }}</div>
+      <div class="card-sub">{{ state.lastSignal }}</div>
+    </div>
+  </div>
+
+  <!-- Position -->
+  <div class="section">
+    <div class="section-title">当前持仓</div>
+    <div class="position-card">
+      <div v-if="!state.hasPosition" class="position-none">暂无持仓 — 等待信号</div>
+      <div v-else class="position-info">
+        <div class="item">
+          <div class="item-label">方向</div>
+          <div class="item-value" :style="{ color: state.positionSide === 'LONG' ? 'var(--green)' : 'var(--red)' }">
+            {{ state.positionSide === 'LONG' ? '做多 LONG' : '做空 SHORT' }}
+          </div>
+        </div>
+        <div class="item">
+          <div class="item-label">数量</div>
+          <div class="item-value">{{ state.positionQty }}</div>
+        </div>
+        <div class="item">
+          <div class="item-label">入场价</div>
+          <div class="item-value">{{ state.entryPrice.toFixed(2) }}</div>
+        </div>
+        <div class="item">
+          <div class="item-label">浮动盈亏</div>
+          <div class="item-value" :style="{ color: state.unrealizedPnl >= 0 ? 'var(--green)' : 'var(--red)' }">
+            {{ formatPnl(state.unrealizedPnl) }} ({{ state.unrealizedPnlPercent >= 0 ? '+' : '' }}{{ state.unrealizedPnlPercent.toFixed(2) }}%)
+          </div>
+        </div>
+        <div class="item">
+          <div class="item-label">止损价</div>
+          <div class="item-value">{{ state.stopLossPrice.toFixed(2) }}</div>
+        </div>
+        <div class="item">
+          <div class="item-label">止盈价</div>
+          <div class="item-value">{{ state.takeProfitPrice.toFixed(2) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button v-if="state.status === 'running'" class="btn btn-pause" @click="sendCommand('pause')">
+      <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>
+      暂停策略
+    </button>
+    <button v-if="state.status === 'paused'" class="btn btn-resume" @click="sendCommand('resume')">
+      <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>
+      恢复运行
+    </button>
+    <button class="btn btn-close" @click="confirmCloseAll">
+      <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      全部平仓
+    </button>
+  </div>
+
+  <!-- Logs -->
+  <div class="section">
+    <div class="section-title">实时日志 ({{ logs.length }})</div>
+    <div class="log-container" ref="logContainer">
+      <div v-for="(entry, i) in logs" :key="i" class="log-entry">
+        <span class="log-time">{{ entry.time }}</span>
+        <span :class="'log-' + entry.level">{{ entry.message }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trade History -->
+  <div class="section">
+    <div class="section-title">交易记录 ({{ trades.length }})</div>
+    <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto;">
+      <table class="trades-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>时间</th>
+            <th>方向</th>
+            <th>数量</th>
+            <th>入场价</th>
+            <th>出场价</th>
+            <th>盈亏</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="trades.length === 0">
+            <td colspan="8" style="text-align:center; color: var(--text-dim); padding: 20px;">暂无交易记录</td>
+          </tr>
+          <tr v-for="t in reversedTrades" :key="t.id">
+            <td>{{ t.id }}</td>
+            <td>{{ t.time }}</td>
+            <td :style="{ color: t.side === 'LONG' ? 'var(--green)' : 'var(--red)', fontWeight: 500 }">{{ t.side }}</td>
+            <td>{{ t.quantity }}</td>
+            <td>{{ t.entryPrice.toFixed(2) }}</td>
+            <td>{{ t.exitPrice !== null ? t.exitPrice.toFixed(2) : '-' }}</td>
+            <td :style="{ color: t.pnl !== null ? (t.pnl >= 0 ? 'var(--green)' : 'var(--red)') : '', fontWeight: 500 }">
+              {{ t.pnl !== null ? formatPnl(t.pnl) : '-' }}
+            </td>
+            <td>{{ statusMap[t.status] || t.status }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, onMounted, nextTick, watch } = Vue;
+
+createApp({
+  setup() {
+    const connected = ref(false);
+    const state = reactive({
+      status: 'stopped',
+      symbol: '',
+      leverage: 0,
+      hasPosition: false,
+      positionSide: null,
+      positionQty: 0,
+      entryPrice: 0,
+      currentPrice: 0,
+      unrealizedPnl: 0,
+      unrealizedPnlPercent: 0,
+      stopLossPrice: 0,
+      takeProfitPrice: 0,
+      totalTrades: 0,
+      winTrades: 0,
+      lossTrades: 0,
+      totalPnl: 0,
+      winRate: 0,
+      availableBalance: 0,
+      runCount: 0,
+      lastSignal: '等待中...',
+      lastSignalTime: '-',
+      startTime: '',
+      uptime: '0s',
+    });
+    const logs = ref([]);
+    const trades = ref([]);
+    const logContainer = ref(null);
+    const MAX_LOGS = 200;
+
+    let ws = null;
+    let reconnectTimer = null;
+
+    const statusLabel = computed(() => {
+      const map = { running: '运行中', paused: '已暂停', stopped: '已停止' };
+      return map[state.status] || state.status;
+    });
+
+    const statusMap = { open: '持仓中', closed: '已平仓', sl: '止损', tp: '止盈' };
+
+    const reversedTrades = computed(() => [...trades.value].reverse());
+
+    function formatPnl(val) {
+      if (val === null || val === undefined) return '-';
+      return (val >= 0 ? '+' : '') + val.toFixed(4);
+    }
+
+    function connect() {
+      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${protocol}//${location.host}`);
+
+      ws.onopen = () => {
+        connected.value = true;
+        if (reconnectTimer) { clearInterval(reconnectTimer); reconnectTimer = null; }
+      };
+
+      ws.onclose = () => {
+        connected.value = false;
+        if (!reconnectTimer) {
+          reconnectTimer = setInterval(connect, 3000);
+        }
+      };
+
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        switch (msg.type) {
+          case 'state':
+            Object.assign(state, msg.data);
+            break;
+          case 'log':
+            logs.value.push(msg.data);
+            if (logs.value.length > MAX_LOGS) logs.value = logs.value.slice(-MAX_LOGS);
+            scrollToBottom();
+            break;
+          case 'logs':
+            logs.value.push(...msg.data);
+            if (logs.value.length > MAX_LOGS) logs.value = logs.value.slice(-MAX_LOGS);
+            scrollToBottom();
+            break;
+          case 'trade':
+            addOrUpdateTrade(msg.data);
+            break;
+          case 'trades':
+            msg.data.forEach(addOrUpdateTrade);
+            break;
+          case 'trade_update':
+            updateTrade(msg.data);
+            break;
+        }
+      };
+    }
+
+    function addOrUpdateTrade(trade) {
+      const existing = trades.value.find(t => t.id === trade.id);
+      if (existing) {
+        Object.assign(existing, trade);
+      } else {
+        trades.value.push(trade);
+      }
+    }
+
+    function updateTrade(data) {
+      const trade = trades.value.find(t => t.id === data.id);
+      if (trade) {
+        Object.assign(trade, data);
+      }
+    }
+
+    function scrollToBottom() {
+      nextTick(() => {
+        if (logContainer.value) {
+          logContainer.value.scrollTop = logContainer.value.scrollHeight;
+        }
+      });
+    }
+
+    function sendCommand(cmd) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'command', command: cmd }));
+      }
+    }
+
+    function confirmCloseAll() {
+      if (confirm('确定要全部平仓吗？这将关闭所有持仓并取消所有挂单。')) {
+        sendCommand('close_all');
+      }
+    }
+
+    onMounted(() => {
+      connect();
+    });
+
+    return {
+      connected,
+      state,
+      logs,
+      trades,
+      logContainer,
+      statusLabel,
+      statusMap,
+      reversedTrades,
+      formatPnl,
+      sendCommand,
+      confirmCloseAll,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
